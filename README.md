@@ -20,11 +20,11 @@ Setup, once, by the repository owner:
 
 Good to know:
 
-- **Events** are news items dated the day of the event. Put the venue, city and
-  time in the text. The News page lists items newest first, so upcoming events
-  sit at the top.
+- **Events** are news items dated the day of the event (a festival over several
+  days also gets a **Last day**). Put the venue, city and time in the text. The
+  News page lists items newest first, so upcoming events sit at the top.
 - **New poems** are added at the bottom of the list. Drag the new poem to the top:
-  the list is newest first, and the home page shows the top three.
+  the list is newest first.
 - **Images** upload to `src/assets` (covers to `src/assets/covers`). Cover
   colours still have to be chosen by eye: see the book fields below.
 - **If a save doesn't appear on the site**, the build has stopped on something
@@ -45,8 +45,8 @@ Everything on the site comes from plain text files; no code changes are needed t
 | Book covers | `src/assets/covers/` |
 | News and readings (one file each) | `src/content/news/*.md` |
 | Poems &c. list | `src/data/poems.json` |
-| Bio and photo (the home page quotes the bio's first and last sentences) | `src/content/pages/about.md` |
-| Tagline, footer line, agent, email, social links, arts commission credit, the About page's colours | `src/data/site.json` |
+| Bio, photo and its credit, and the short bio for the home page (`short`; blank uses the bio's first and last sentences) | `src/content/pages/about.md` |
+| Tagline, footer line, agent, email, social links, the About page's colours | `src/data/site.json` |
 
 The book marked `featured: true` leads the home page, and three pieces in its
 colours sit at one edge of the News and Poems &c. pages. Text may cross the main
@@ -55,8 +55,13 @@ it's mixed with paper until it does.
 Colour comes only from a book's cover, or on the About page from the photo
 (`aboutColors` in `site.json`).
 
-A news item with `book: <book file name>` also appears on that book's page. Its
-`title` is optional: leave it out when the text already says the same thing.
+A news item can have `book: <book file name>`; that book's page then ends with
+a link to the News page, "*Runoff* readings and events". Its `title` is optional:
+leave it out when the text already says the same thing. `links` (each a `label`
+and `url`) go under its text, one to a line; `endDate` makes the date a range.
+
+The home page shows the featured book with a pale sheet of its main colour behind
+the cover and two circles, in its main and third colours.
 
 To open the Poems &c. page with a few lines from a poem, add an `excerpt` to that
 poem in `poems.json` (line breaks as `\n`). The first poem with one is shown.
@@ -75,6 +80,7 @@ Each book file sets its own look; no page has CSS of its own.
 | --- | --- |
 | `title`, `kind`, `category` | The title; "poems", "a novel" or "a chapbook"; and `poetry`, `fiction` or `chapbook`. |
 | `publisher`, `year` | Shown under the title. A chapbook without a `year` shows `[YEAR]`. |
+| `publisherUrl` | Optional: links the publisher's name. For a sold-out book, use this and leave out `buy`. |
 | `releaseDate` | Only for a book not out yet: the page says "Preorder from" and gives the date. |
 | `featured` | `true` for the one book that leads the home page. |
 | `cover`, `coverAlt` | The cover image, and a short description of it for people who can't see it. |
@@ -91,9 +97,9 @@ Each book file sets its own look; no page has CSS of its own.
 | `tile` | The book's tile on the wall of books: `large`, `tall`, `wide` (the default) or `small` (the default for chapbooks). |
 | `excerpt` | A few lines from the book. Line breaks are kept; a blank line starts a new stanza. |
 | `excerptStagger` | `true` to indent every other line of the excerpt. |
-| `buy` | Order links, each a `label` and `url`, best first. The top of the book page shows the first three (ideally an independent shop, Square Books for signed copies, and the publisher), and the rest follow the description as "Also from"; the home page uses the first one. |
+| `buy` | Order links, each a `label` and `url`, best first. The top of the book page shows the first three as "Order from A / B / C", and the rest follow the description as "Also from"; the home page uses the first one. Add `signed: true` to a shop (Square Books) to give it a line of its own, at the top of the book page and on the home page: "Order a signed copy from Square Books". |
 | `format`, `pages`, `price`, `isbn`, `honors` | Publication details, shown in the margin beside the description. Write the ISBN with its hyphens. |
-| `praise` | Blurbs: `quote`, `name`, and optional `credit` and `url`. Mark one `featured: true` for the large pull quote; give it a `pull` (a line copied exactly from its quote) to set just that line large, with the whole blurb listed below. A `pull` on another blurb is the line the home page quotes. |
+| `praise` | Blurbs: `quote`, `name`, and optional `credit` and `url`. Mark one `featured: true` for the large pull quote, its name set at the right below it; give it a `pull` (a line copied exactly from its quote) to set just that line large, with the whole blurb listed below. A `pull` on another blurb is the line the home page quotes. |
 | `homeBlurb` | Featured book only: the short description on the home page. Leave it out to use the description's first sentence. |
 | `homePraise` | Featured book only: the `name` on the blurb to quote on the home page. Leave it out to use the first blurb that isn't the pull quote. |
 | `press` | Interviews and conversations: `title`, `source`, `url`, and an optional `quote`. |

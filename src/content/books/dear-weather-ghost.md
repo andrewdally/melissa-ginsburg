@@ -18,6 +18,9 @@ scrapLayer: back
 buy:
   - label: Four Way Books
     url: https://fourwaybooks.com/site/dear-weather-ghost
+  - label: Square Books
+    url: https://squarebooks.com/book/9781935536307
+    signed: true
 praise:
   - quote: >-
       Melissa Ginsburg’s poems are delicate but they are not fragile. They speak

@@ -35,8 +35,9 @@ const nav = [
 ];
 const path = pagePath.replace(/\/$/, '');
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-// One footer everywhere. "Contact" is the About page's contact section.
-const footerLinks = [{ label: 'Contact', url: url('/about#contact') }, ...site.links];
+// One footer everywhere. "Contact" is the About page's contact section; social
+// links are only on the About page.
+const footerLinks = [{ label: 'Contact', url: url('/about#contact') }];
 // The header name's width at 1em, so a collage that runs up behind the header
 // can keep clear of it.
 const nameEm = textEm(site.name).toFixed(3);
@@ -120,7 +121,7 @@ const nameEm = textEm(site.name).toFixed(3);
 
     <footer class="frame site-footer">
       <div class="footer-rule">
-        <p class="footer-line">{site.footerNote}</p>
+        {site.footerNote && <p class="footer-line">{site.footerNote}</p>}
         <p class="footer-links links">
           {
             footerLinks.map((link, i) => (

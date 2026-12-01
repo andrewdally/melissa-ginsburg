@@ -4,12 +4,11 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Row from '../components/Row.astro';
 import site from '../data/site.json';
-import mac from '../assets/mac.png';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing src/content/pages/about.md');
 const { Content } = await render(about);
-const { photo, photoAlt } = about.data;
+const { photo, photoAlt, photoCredit } = about.data;
 // The page's colours come from the photo, sampled into site.json.
 const { main, second, third } = site.aboutColors;
 const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
@@ -38,6 +37,7 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
                 sizes="(max-width: 760px) 56vw, 300px"
                 loading="eager"
               />
+              {photoCredit && <p class="credit">Photo: {photoCredit}</p>}
             </div>
           </div>
         )
@@ -49,17 +49,17 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
 
     <section class="section contact" id="contact" aria-label="Contact">
       {
-        site.email && (
+        site.links.map((link) => (
           <Row>
-            <Fragment slot="note">Write to Melissa</Fragment>
+            <Fragment slot="note">{link.label}</Fragment>
             <p>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a href={link.url}>{link.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>
             </p>
           </Row>
-        )
+        ))
       }
       <Row>
-        <Fragment slot="note">Rights, readings, and other inquiries</Fragment>
+        <Fragment slot="note">Rights, readings, &amp; other inquiries</Fragment>
         <p>
           {site.agent.name}, {site.agent.agency}
           <br />
@@ -67,32 +67,16 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
         </p>
       </Row>
       {
-        site.links.length > 0 && (
+        site.email && (
           <Row>
-            <Fragment slot="note">Elsewhere</Fragment>
-            <p class="links">
-              {site.links.map((link, i) => (
-                <>
-                  {i > 0 && (
-                    <span class="sep" aria-hidden="true">
-                      &nbsp;·&nbsp;
-                    </span>
-                  )}
-                  <a href={link.url}>{link.label}</a>
-                </>
-              ))}
+            <Fragment slot="note">Contact Melissa</Fragment>
+            <p>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
             </p>
           </Row>
         )
       }
     </section>
-  </div>
-
-  <div slot="footer" class="grid support">
-    <div class="col-margin">
-      <Image src={mac} alt="Mississippi Arts Commission" width={180} />
-    </div>
-    <p class="col-read">{site.macCredit}</p>
   </div>
 </Base>
 
@@ -180,16 +164,11 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
     gap: var(--space-s);
   }
 
-  .support {
-    margin-top: var(--space-m);
-    align-items: center;
-    row-gap: var(--space-s);
-    font-size: 15px;
+  .credit {
+    margin-top: 8px;
+    font-size: 14px;
     font-style: italic;
-  }
-  .support :global(img) {
-    width: 140px;
-    mix-blend-mode: multiply;
+    color: var(--muted);
   }
 
   /* Phone: the collage above the bio, in flow. */

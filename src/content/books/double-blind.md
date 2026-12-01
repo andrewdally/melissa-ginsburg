@@ -3,6 +3,7 @@ title: Double Blind
 kind: a chapbook
 category: chapbook
 publisher: Dancing Girl Press
+year: 2015
 cover: ../../assets/covers/double-blind.jpg
 coverAlt: A mustard-yellow fox drawn as a shooting target, with rings and scores, on white
 color: "#D59E1A"

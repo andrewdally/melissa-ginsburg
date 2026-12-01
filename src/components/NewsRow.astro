@@ -1,33 +1,34 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import Row from './Row.astro';
-import { formatDate, isoDate } from '../lib/books';
+import { formatRange, isoDate } from '../lib/books';
 import { inline } from '../lib/inline';
 
 interface Props {
   item: CollectionEntry<'news'>;
-  /** Links already on the page (the hero's order links): not repeated here. */
-  skip?: string[];
 }
 
-const { item, skip = [] } = Astro.props;
+const { item } = Astro.props;
 const { Content } = await render(item);
-const { title, date, linkLabel } = item.data;
-const link = item.data.link && !skip.includes(item.data.link) ? item.data.link : undefined;
+const { title, date, endDate, links } = item.data;
 ---
 
 <Row as="li">
   <slot name="decor" slot="decor" />
-  <time slot="note" datetime={isoDate(date)}>{formatDate(date)}</time>
+  <time slot="note" datetime={isoDate(date)}>{formatRange(date, endDate)}</time>
   {title && <h2 class="news-title" set:html={inline(title)} />}
   <div class="prose">
     <Content />
   </div>
   {
-    link && (
-      <p class="news-link">
-        <a href={link}>{linkLabel ?? 'More'}</a>
-      </p>
+    links.length > 0 && (
+      <ul class="news-links">
+        {links.map((link) => (
+          <li>
+            <a href={link.url}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
     )
   }
 </Row>

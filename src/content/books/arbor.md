@@ -3,6 +3,7 @@ title: Arbor
 kind: a chapbook
 category: chapbook
 publisher: New Michigan Press
+year: 2007
 cover: ../../assets/covers/arbor.jpg
 coverAlt: A black-and-white collage of a nest holding three eggs on a torn branch, on cream
 color: "#221E19"

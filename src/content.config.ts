@@ -40,6 +40,8 @@ const books = defineCollection({
         /** Used only for the page's description in search results and link previews. */
         tagline: optional(z.string()),
         publisher: z.string(),
+        /** Links the publisher's name under the title: for a book sold out everywhere else. */
+        publisherUrl: optional(z.url()),
         year: optional(z.coerce.number().int()),
         /** Only needed for a book that isn't out yet: drives "Preorder" wording. */
         releaseDate: optional(z.coerce.date()),
@@ -72,7 +74,10 @@ const books = defineCollection({
         tile: optional(z.enum(['large', 'tall', 'wide', 'small'])),
         /** Indent every other line of the excerpt. */
         excerptStagger: z.boolean().default(false),
-        buy: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+        /** Where to buy it. A `signed` link (Square Books) gets a line of its own: "Order a signed copy from …". */
+        buy: z
+          .array(z.object({ label: z.string(), url: z.url(), signed: z.boolean().default(false) }))
+          .default([]),
         /** For the featured book: the short description on the home page. Blank: the description's first sentence. */
         homeBlurb: optional(z.string()),
         /** For the featured book: the name on the praise entry to quote on the home page. Blank: the first one not set large on the book page. */
@@ -181,15 +186,33 @@ const books = defineCollection({
 
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: z.object({
-    /** A headline, only when the text doesn't already say it. *Asterisks* set a book title in italic. */
-    title: optional(z.string()),
-    date: z.coerce.date(),
-    /** Link the item to a book so it also shows on that book's page. */
-    book: optional(z.preprocess(bookId, reference('books'))),
-    link: optional(z.url()),
-    linkLabel: optional(z.string()),
-  }),
+  schema: z
+    .object({
+      /** A headline, only when the text doesn't already say it. *Asterisks* set a book title in italic. */
+      title: optional(z.string()),
+      /** The day of the news, or the (first) day of the event. */
+      date: z.coerce.date(),
+      /** The last day of an event that runs over several days. */
+      endDate: optional(z.coerce.date()),
+      /** Link the item to a book so it also shows on that book's page. */
+      book: optional(z.preprocess(bookId, reference('books'))),
+      /** Links under the text, one to a line. */
+      links: z.array(z.object({ label: optional(z.string()), url: z.url() })).default([]),
+      /** Older items have a single link. */
+      link: optional(z.url()),
+      linkLabel: optional(z.string()),
+    })
+    .refine((item) => !item.endDate || item.endDate >= item.date, {
+      message: 'The end date is before the start date',
+      path: ['endDate'],
+    })
+    .transform(({ link, linkLabel, ...item }) => ({
+      ...item,
+      links: [...(link ? [{ label: linkLabel, url: link }] : []), ...item.links].map((l) => ({
+        url: l.url,
+        label: l.label ?? 'More',
+      })),
+    })),
 });
 
 const pages = defineCollection({
@@ -199,6 +222,10 @@ const pages = defineCollection({
       title: z.string(),
       photo: optional(image()),
       photoAlt: optional(z.string()),
+      /** Who took the photo, shown under it. */
+      photoCredit: optional(z.string()),
+      /** The short bio on the home page. Blank: the bio's first and last sentences. */
+      short: optional(z.string()),
     }),
 });
 
