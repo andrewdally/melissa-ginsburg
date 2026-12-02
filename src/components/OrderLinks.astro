@@ -1,50 +1,63 @@
 ---
 // Where to buy a book: "Order from A / B / C". Each link keeps its separator on
 // its own line, so a line never starts with a slash or breaks inside a name.
+// A shop marked `signed` (Square Books) gets a line of its own after them:
+// "Order a signed copy from Square Books".
 import { isUpcoming, type Book } from '../lib/books';
 
 interface Props {
   book: Book;
-  /** The first link to show (0-based). */
+  /** The first shop to show (0-based), not counting signed copies. */
   start?: number;
-  /** How many links to show. */
+  /** How many shops to show, not counting signed copies. */
   max?: number;
   /** The words before the links; "Order from" or "Preorder from" by default. */
   lead?: string;
+  /** Add the signed-copy line. On by default from the first shop. */
+  signed?: boolean;
   class?: string;
 }
 
 const { book, start = 0, max = Infinity, lead, class: className } = Astro.props;
-const links = book.data.buy.slice(start, start + max);
+const showSigned = Astro.props.signed ?? start === 0;
+const links = book.data.buy.filter((b) => !b.signed).slice(start, start + max);
+const signedLinks = showSigned ? book.data.buy.filter((b) => b.signed) : [];
 const verb = lead ?? (isUpcoming(book) ? 'Preorder from' : 'Order from');
 ---
 
 {
-  links.length === 1 && (
-    <p class:list={['order', className]}>
-      <a href={links[0].url}>
-        {verb} {links[0].label}
-      </a>
-    </p>
-  )
-}
-{
-  links.length > 1 && (
-    <p class:list={['order', className]}>
-      {verb}{' '}
-      {links.map((link, i) => (
-        <>
-          <span class="unit">
-            <a href={link.url}>{link.label}</a>
-            {i < links.length - 1 && (
-              <span class="sep" aria-hidden="true">
-                &nbsp;/
-              </span>
-            )}
-          </span>{' '}
-        </>
+  (links.length > 0 || signedLinks.length > 0) && (
+    <div class:list={['order', className]}>
+      {links.length === 1 && (
+        <p>
+          <a href={links[0].url}>
+            {verb} {links[0].label}
+          </a>
+        </p>
+      )}
+      {links.length > 1 && (
+        <p>
+          {verb}{' '}
+          {links.map((link, i) => (
+            <>
+              <span class="unit">
+                <a href={link.url}>{link.label}</a>
+                {i < links.length - 1 && (
+                  <span class="sep" aria-hidden="true">
+                    &nbsp;/
+                  </span>
+                )}
+              </span>{' '}
+            </>
+          ))}
+        </p>
+      )}
+      {signedLinks.map((link) => (
+        <p>
+          <a href={link.url}>Order a signed copy from {link.label}</a>
+        </p>
       ))}
-    </p>
+    </div>
   )
 }
 
@@ -52,6 +65,9 @@ const verb = lead ?? (isUpcoming(book) ? 'Preorder from' : 'Order from');
   .order {
     font-size: 18px;
     line-height: 1.5;
+  }
+  .order p + p {
+    margin-top: 6px;
   }
   .unit {
     white-space: nowrap;

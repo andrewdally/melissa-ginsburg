@@ -19,9 +19,13 @@ scrapPosition: right
 scrapLayer: back
 scrapColor: color3
 excerptStagger: true
+homePraise: January Gill O’Neil
 buy:
   - label: Milkweed
     url: https://milkweed.org/book/runoff
+  - label: Square Books
+    url: https://squarebooks.com/book/9781639552016
+    signed: true
 excerpt: |-
   Again and again
   you ocean the marsh, lock the hurricane in the bathtub.
@@ -39,7 +43,6 @@ praise:
       tadpoles, to not look away—and I cannot.
     name: Aimee Nezhukumatathil
     credit: author of *World of Wonders*
-    pull: It double-dares us, via star anise, chicken yards, and herons spearing tadpoles, to not look away—and I cannot.
   - quote: >-
       In *Runoff*, Melissa Ginsburg has ‘planted / trees like messages / left them
       / in a greening wake.’ These poems unearth a new depth of experience, where
@@ -53,6 +56,7 @@ praise:
       concentrated lushness where the water finally settles.’
     name: January Gill O’Neil
     credit: author of *Glitter Road*
+    pull: This collection is a testament to Ginsburg’s mastery of fragmented language and her ability to evoke emotion with stunning clarity. I am in awe of her keen eye for detail and her connectedness to the natural world.
   - quote: >-
       Melissa Ginsburg’s *Runoff* explores domesticity, motherhood, and grief in a
       circumscribed rural landscape. In delicate, sophisticated sequencing and

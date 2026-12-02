@@ -16,18 +16,9 @@ tile: tall
 scrapPosition: left
 scrapLayer: front
 buy:
-  - label: Square Books, signed
+  - label: Square Books
     url: https://www.squarebooks.com/book/9781250784186
-  - label: Bookshop.org
-    url: https://bookshop.org/book/9781250784186
-  - label: Books-A-Million
-    url: https://www.booksamillion.com/product/9781250784186
-  - label: Barnes & Noble
-    url: https://www.barnesandnoble.com/w/the-house-uptown-melissa-ginsburg/1136846437?ean=9781250784186
-  - label: Apple Books
-    url: https://books.apple.com/us/book/the-house-uptown/id1512784604
-  - label: Amazon
-    url: https://www.amazon.com/dp/1250784182
+    signed: true
 honors:
   - Longlisted for the 2022 CWA Gold Dagger Award
 praise:

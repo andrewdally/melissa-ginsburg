@@ -15,10 +15,13 @@ tile: tall
 scrapPosition: bottom-right
 scrapLayer: back
 buy:
-  - label: Bookshop.org
-    url: https://bookshop.org/book/9780062429704
-  - label: Amazon
-    url: https://www.amazon.com/Sunset-City-Novel-Melissa-Ginsburg/dp/0062429701
+  - label: Square Books
+    url: https://squarebooks.com/book/9780062429704
+    signed: true
+press:
+  - title: "Book Notes: a playlist for *Sunset City*"
+    source: Largehearted Boy
+    url: https://largeheartedboy.com/blog/archive/2016/04/book_notes_meli_5.html
 praise:
   - quote: >-
       Melissa Ginsburg’s *Sunset City* entrances from its first pages. Suffused with

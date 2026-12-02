@@ -22,7 +22,7 @@ content:
   # ── News & events ─────────────────────────────────────────────────────────
   - name: news
     label: News & events
-    description: Readings, events and news, newest first on the News page. The newest also appears on the home page.
+    description: Readings, events and news, newest first on the News page. A book's page links here when an item names it.
     type: collection
     path: src/content/news
     filename: "{fields.date}-{hour}{minute}{second}.md"
@@ -38,7 +38,11 @@ content:
         label: Date
         type: date
         required: true
-        description: For a reading or event, the day it happens; otherwise the day of the news.
+        description: For a reading or event, the day it happens (the first day, if it runs over several); otherwise the day of the news.
+      - name: endDate
+        label: Last day
+        type: date
+        description: Optional. For an event over several days, like a festival.
       - name: title
         label: Headline
         type: string
@@ -57,17 +61,26 @@ content:
           value: "{name}"
           label: "{title}"
           search: title
-      - name: link
-        label: Link
-        type: string
-        description: Optional. Tickets, event page, preorder page…
-        pattern:
-          regex: ^(https?://\S+)?$
-          message: Paste a full web address, starting with https://
-      - name: linkLabel
-        label: Link text
-        type: string
-        description: The words for the link, like "Preorder from Milkweed". Blank shows "More".
+      - name: links
+        label: Links
+        description: Optional. Tickets, event page, preorder page…, one to a line.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.label}"
+        fields:
+          - name: label
+            label: Link text
+            type: string
+            description: The words for the link, like "Preorder from Milkweed". Blank shows "More".
+          - name: url
+            label: Link
+            type: string
+            required: true
+            pattern:
+              regex: ^(https?://\S+)?$
+              message: Paste a full web address, starting with https://
 
   # ── Poems &c. ─────────────────────────────────────────────────────────────
   - name: poems
@@ -79,7 +92,7 @@ content:
     fields:
       - name: poems
         label: Poems in magazines
-        description: Newest first; the home page shows the top three. New poems are added at the bottom, so drag a new one to the top.
+        description: Newest first. New poems are added at the bottom, so drag a new one to the top.
         type: object
         list:
           collapsible:
@@ -168,6 +181,13 @@ content:
         label: Publisher
         type: string
         required: true
+      - name: publisherUrl
+        label: Publisher's link
+        type: string
+        description: Optional. Links the publisher's name under the title. For a book that's sold out, use this instead of "Where to buy".
+        pattern:
+          regex: ^(https?://\S+)?$
+          message: Paste a full web address, starting with https://
       - name: year
         label: Year
         type: number
@@ -203,7 +223,7 @@ content:
         description: A few lines from the book. Line breaks are kept; a blank line starts a new stanza.
       - name: buy
         label: Where to buy
-        description: Best first. The top of the page shows the first three (an independent shop, Square Books for signed copies, the publisher); the rest follow the description.
+        description: Best first. The top of the page shows the first three ("Order from A / B / C"); the rest follow the description. A shop ticked "Signed copies" gets its own line, "Order a signed copy from Square Books".
         type: object
         list:
           collapsible:
@@ -221,6 +241,10 @@ content:
             pattern:
               regex: ^(https?://\S+)?$
               message: Paste a full web address, starting with https://
+          - name: signed
+            label: Signed copies
+            type: boolean
+            description: Tick for Square Books.
       - name: praise
         label: Praise
         description: Blurbs. Put a book title between asterisks to set it in italic.
@@ -409,7 +433,7 @@ content:
   # ── About and site details ────────────────────────────────────────────────
   - name: about
     label: About
-    description: The bio and photo. The home page quotes the bio's first and last sentences.
+    description: The bio and photos. The home page shows the short bio and the home page photo.
     type: file
     path: src/content/pages/about.md
     format: yaml-frontmatter
@@ -427,6 +451,24 @@ content:
         label: Photo description
         type: string
         description: What the photo shows, for people who can't see it.
+      - name: photoCredit
+        label: Photo credit
+        type: string
+        description: The photographer's name, shown under the photo.
+      - name: headshot
+        label: Home page photo
+        type: image
+        description: Optional. Shown beside the short bio on the home page. Blank uses the photo above.
+        options:
+          path: src/assets
+      - name: headshotAlt
+        label: Home page photo description
+        type: string
+        description: What it shows, for people who can't see it.
+      - name: short
+        label: Short bio
+        type: text
+        description: For the home page. Blank uses the bio's first and last sentences.
       - name: body
         label: Bio
         type: rich-text
@@ -455,10 +497,11 @@ content:
       - name: footerNote
         label: Footer line
         type: string
+        description: Optional. A line in italic at the foot of every page.
       - name: email
         label: Email
         type: string
-        description: Optional. Blank shows only the agent's details.
+        description: Melissa's own. Shown on the home page and as "Contact Melissa" on the About page.
       - name: agent
         label: Agent
         type: object
@@ -474,6 +517,7 @@ content:
             type: string
       - name: links
         label: Social links
+        description: Shown on the About page only.
         type: object
         list:
           collapsible:
@@ -491,9 +535,6 @@ content:
             pattern:
               regex: ^(https?://\S+)?$
               message: Paste a full web address, starting with https://
-      - name: macCredit
-        label: Arts Commission credit line
-        type: text
       - name: aboutColors
         label: About page colours
         description: Sampled from the photo.

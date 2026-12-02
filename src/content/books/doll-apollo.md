@@ -17,8 +17,11 @@ scrapLayer: front
 buy:
   - label: LSU Press
     url: https://lsupress.org/books/detail/doll-apollo/
-  - label: Barnes & Noble
-    url: https://www.barnesandnoble.com/w/doll-apollo-melissa-ginsburg/1141376711
+  - label: Square Books
+    url: https://squarebooks.com/book/9780807177396
+    signed: true
+honors:
+  - Winner of the Mississippi Institute of Arts and Letters Poetry Award
 praise:
   - quote: >-
       *Doll Apollo* swallows us into the secrets of the stitched surface, presses us

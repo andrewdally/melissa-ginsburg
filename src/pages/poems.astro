@@ -79,6 +79,12 @@ const featured = poems.find((poem) => poem.excerpt);
   .run-label {
     margin-bottom: var(--space-s);
   }
+  /* Clear of the sheet, which reaches 32px above the run. */
+  @media (min-width: 761px) {
+    .magazines .run-label {
+      margin-bottom: calc(var(--space-s) + 32px);
+    }
+  }
   /* One long run of poems, as on the old site. */
   .run-wrap {
     position: relative;

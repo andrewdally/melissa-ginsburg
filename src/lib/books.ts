@@ -19,6 +19,18 @@ export function formatDate(date: Date) {
 
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
+/** "March 11–14, 2027", "March 30 – April 2, 2027", or one day when there's no end. */
+export function formatRange(start: Date, end?: Date) {
+  if (!end || isoDate(end) === isoDate(start)) return formatDate(start);
+  const part = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
+  const [sy, ey] = [start.getUTCFullYear(), end.getUTCFullYear()];
+  if (sy !== ey) return `${formatDate(start)} – ${formatDate(end)}`;
+  if (start.getUTCMonth() === end.getUTCMonth()) {
+    return `${part(start, { month: 'long', day: 'numeric' })}–${end.getUTCDate()}, ${ey}`;
+  }
+  return `${part(start, { month: 'long', day: 'numeric' })} – ${part(end, { month: 'long', day: 'numeric' })}, ${ey}`;
+}
+
 export function isUpcoming(book: Book) {
   return !!book.data.releaseDate && book.data.releaseDate > buildTime;
 }
@@ -44,11 +56,11 @@ export function kindAndYear(book: Book) {
   return `${book.data.kind}, ${book.data.year ?? MISSING_YEAR}`;
 }
 
-/** The home page's label: "New poems · March 16, 2027" before release, else "poems, 2022". */
+/** The home page's label: "Coming March 16, 2027" before release, else "poems, 2022". */
 export function heroLabel(book: Book) {
-  const { kind, releaseDate } = book.data;
+  const { releaseDate } = book.data;
   if (isUpcoming(book) && releaseDate) {
-    return `New ${kind.replace(/^(a|an) /, '')} · ${formatDate(releaseDate)}`;
+    return `Coming ${formatDate(releaseDate)}`;
   }
   return kindAndYear(book);
 }

@@ -24,6 +24,9 @@ export const textColor = (on: 'ink' | 'paper') => (on === 'ink' ? INK : PAPER);
 
 const hex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
 
+/** A pale version of a colour, for a sheet of it behind a list or a cover. */
+export const pastel = (color: string) => tint(color, 0.35);
+
 /** A colour mixed with the paper: `amount` of the colour, the rest paper. */
 export function tint(color: string, amount: number) {
   const channel = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);

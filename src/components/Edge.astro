@@ -1,11 +1,11 @@
 ---
 // Three pieces of paper in the featured book's own colours, clustered at one
 // edge of a list page (News, Poems &c.). Placed inside the element they belong
-// to (the first news item; the poems run), which must be positioned; they lie
-// behind its text. Text may run over the main colour and the light accent,
+// to (the news list; the poems run), which must be positioned; they lie
+// behind its text. The main piece is a pale sheet under the whole list. Text may run over the main colour and the light accent,
 // so ink must read on both at 4.5:1 (a colour that falls short is mixed with
 // paper until it passes). The dark accent stays in the margin, clear of text.
-import { INK, contrast, tint } from '../lib/color';
+import { INK, contrast, pastel, tint } from '../lib/color';
 import { getFeaturedBook } from '../lib/books';
 
 interface Props {
@@ -31,7 +31,9 @@ function readable(c: string) {
 const [light, dark] = [color2, color3]
   .filter((c): c is string => !!c)
   .sort((a, b) => contrast(b, INK) - contrast(a, INK));
-const style = [`--e1: ${readable(color)}`, light && `--e2: ${readable(light)}`, dark && `--e3: ${dark}`]
+// The sheet lies under a whole list, so it's a pale version of the colour (paler still if ink wouldn't read on it).
+const main = readable(pastel(color));
+const style = [`--e1: ${main}`, light && `--e2: ${readable(light)}`, dark && `--e3: ${dark}`]
   .filter(Boolean)
   .join('; ');
 ---
@@ -80,14 +82,13 @@ const style = [`--e1: ${readable(color)}`, light && `--e2: ${readable(light)}`, 
     --step: calc(var(--col) + var(--gutter));
   }
 
-  /* News: a sheet from the right edge under the whole first item, from 32px
+  /* News: a pale sheet from the right edge under the whole list, from 32px
      left of its text; the light piece in the empty column left of the text,
      over the sheet's lower left corner; the dark square on the sheet's top
      right corner, in the margin beyond the text. */
   .news {
     --top: -32px;
-    /* Tall enough for the item, at least 240px, and never under 1:4. */
-    --sheet: max(calc(100% + 64px), 240px, calc((var(--content) - var(--step) * 5 + 32px + var(--bleed)) / 3.8));
+    --sheet: max(calc(100% + 64px), 240px);
   }
   .news .p1 {
     left: calc(var(--step) * 5 - 32px);
@@ -107,27 +108,17 @@ const style = [`--e1: ${readable(color)}`, light && `--e2: ${readable(light)}`, 
     top: calc(var(--top) + 32px);
   }
 
-  /* Poems (placed in the run itself, which sets the line height): a sheet
-     under the run's last whole lines, 32px past both ends of every line, its
-     top and bottom on line boundaries so no line is cut; the light piece in
-     the right margin, stepping up from the sheet's top right corner; the dark
-     square in the left margin beside the sheet's lower left corner. */
-  .poems {
-    /* The run's width plus 32px each side. */
-    --sw: calc(var(--step) * 10 - var(--gutter) + 64px);
-    /* At least 240px, and at least a quarter of its width, in whole lines. */
-    --sh: max(round(up, 240px, 1lh), round(up, calc(var(--sw) * 0.25), 1lh));
-  }
+  /* Poems (placed in the run itself): a pale sheet under the whole list,
+     32px past it on every side; the light piece in the right margin, stepping
+     up from the sheet's top right corner; the dark square in the left margin
+     beside the sheet's lower left corner. */
   .poems .p1 {
-    left: -32px;
-    right: -32px;
-    bottom: 0;
-    height: var(--sh);
+    inset: -32px;
   }
   .poems .p2 {
-    left: calc(100% + 8px);
+    left: calc(100% + 40px);
     right: calc(-1 * (var(--gutter) + var(--col) + var(--bleed)));
-    top: calc(100% - var(--sh) - 140px);
+    top: -64px;
     height: 180px;
   }
   .poems .p3 {

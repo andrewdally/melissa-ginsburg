@@ -23,8 +23,10 @@ const { quote, name, url } = Astro.props;
     line-height: 1.05;
     hanging-punctuation: first;
   }
+  /* The name is set under the end of the quote, at the right. */
   figcaption {
     margin-top: var(--space-s);
+    text-align: right;
   }
   @media (max-width: 760px) {
     blockquote {

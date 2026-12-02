@@ -15,11 +15,14 @@ const news = (await getCollection('news')).sort(
     <h1 class="visually-hidden">News</h1>
     {
       news.length > 0 ? (
-        <ul class="list">
-          {news.map((item, i) => (
-            <NewsRow item={item}>{i === 0 && <Edge slot="decor" layout="news" />}</NewsRow>
-          ))}
-        </ul>
+        <div class="list-wrap">
+          <Edge layout="news" />
+          <ul class="list">
+            {news.map((item) => (
+              <NewsRow item={item} />
+            ))}
+          </ul>
+        </div>
       ) : (
         <Row class="list">
           <Edge slot="decor" layout="news" />
@@ -31,6 +34,14 @@ const news = (await getCollection('news')).sort(
 </Base>
 
 <style>
+  /* The colour pieces lie behind the whole list; see Edge.astro. */
+  .list-wrap {
+    position: relative;
+    margin-top: var(--space-m);
+  }
+  .list-wrap .list {
+    margin-top: 0;
+  }
   .list {
     margin-top: var(--space-m);
     display: flex;
@@ -39,6 +50,7 @@ const news = (await getCollection('news')).sort(
   }
   /* Room above for the colour pieces on a phone. */
   @media (max-width: 760px) {
+    .list-wrap,
     .list {
       margin-top: calc(var(--space-m) + 96px);
     }

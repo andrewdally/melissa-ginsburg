@@ -14,6 +14,7 @@ import { Image } from 'astro:assets';
 import Excerpt from './Excerpt.astro';
 import OrderLinks from './OrderLinks.astro';
 import { heroLabel, when, type Book } from '../lib/books';
+import { pastel } from '../lib/color';
 import { coverMatches } from '../lib/cover';
 import { fitStyle, longestWordEm, textEm } from '../lib/fit';
 import { url } from '../lib/url';
@@ -25,13 +26,16 @@ interface Props {
 }
 
 const { book, variant = 'page' } = Astro.props;
-const { title, kind, publisher, cover, coverAlt, color, color2, color3, textOn, excerpt, excerptStagger, shape } =
+const { title, kind, publisher, publisherUrl, cover, coverAlt, color, color2, color3, textOn, excerpt, excerptStagger, shape } =
   book.data;
 // A circle (only where the cover has one) lies in front of the main block,
 // over an edge or corner; in "framed" (Apollo's moon) it's partly hidden behind.
-const circle = shape === 'circle' && !!color2;
-// The home hero always uses its own layout, whatever the book's own preset.
-const preset = variant === 'home' ? 'home' : book.data.collage;
+// The home hero always uses its own layout, whatever the book's own preset:
+// a pale sheet of the main colour behind the cover, and two circles, one in
+// the main colour and one in the third.
+const home = variant === 'home';
+const circle = !home && shape === 'circle' && !!color2;
+const preset = home ? 'home' : book.data.collage;
 const mirror = variant === 'page' && book.data.mirror;
 const href = url(`/books/${book.id}`);
 const alt = coverAlt ? `Cover of ${title}: ${coverAlt}` : `Cover of ${title}`;
@@ -43,15 +47,15 @@ const size = Math.min(236, (1360 * share) / longestWordEm(title));
 const lines = Math.max(1, Math.ceil((textEm(title) * size) / (1360 * share)));
 
 const style = [
-  `--c1: ${color}`,
-  color2 && `--c2: ${color2}`,
+  `--c1: ${home ? pastel(color) : color}`,
+  color2 && `--c2: ${home ? color : color2}`,
   color3 && `--c3: ${color3}`,
   `--ratio: ${(cover.width / cover.height).toFixed(4)}`,
   `--lines: ${lines}`,
 ]
   .filter(Boolean)
   .join('; ');
-const hairline = await coverMatches(cover, color);
+const hairline = await coverMatches(cover, home ? pastel(color) : color);
 const lead = variant === 'home' && excerpt ? excerpt.trim().split('\n').filter((l) => l.trim()).slice(0, 2).join('\n') : '';
 // The title may cross onto the colour only where ink reads on it.
 const crosses = variant === 'page' && textOn === 'ink';
@@ -69,8 +73,8 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     {circle && behind && <div class="blk b2 round" aria-hidden="true" />}
     <div class="blk b1" aria-hidden="true"></div>
     {circle && !behind && <div class="blk b2 round" aria-hidden="true" />}
-    {color2 && !circle && <div class="blk b2" aria-hidden="true" />}
-    {color3 && <div class="blk b3" aria-hidden="true" />}
+    {color2 && !circle && <div class:list={['blk', 'b2', { round: home }]} aria-hidden="true" />}
+    {color3 && <div class:list={['blk', 'b3', { round: home }]} aria-hidden="true" />}
     <div class:list={['cover', { hairline }]}>
       {
         variant === 'home' ? (
@@ -102,7 +106,7 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
           <div class="meta">
             <p class="kind">{kind}</p>
             <p>
-              {publisher}
+              {publisherUrl ? <a href={publisherUrl}>{publisher}</a> : publisher}
               <br />
               {when(book)}
             </p>
@@ -671,9 +675,9 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     --ct: 70;
     --words-top: 0;
     --share: 0.34;
-    --cw: 0.23;
-    --cw-max: 330px;
-    --ch-max: 470;
+    --cw: 0.29;
+    --cw-max: 420px;
+    --ch-max: 600;
     display: flex;
     padding-bottom: var(--hang);
   }
@@ -683,23 +687,21 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     top: 0;
     bottom: var(--hang);
   }
-  /* A small square tucked into the block's lower left corner. */
+  /* A circle in the main colour over the sheet's lower left corner. */
   .collage--home .b2 {
-    left: calc(48% - 80 * var(--u));
-    width: calc(200 * var(--u));
-    height: calc(200 * var(--u));
+    left: calc(48% - 100 * var(--u));
+    width: calc(220 * var(--u));
     bottom: 0;
   }
-  /* 24px below the tagline, at every width. */
-  /* Off the right edge, over the block's top; at least a third of its height. */
+  /* A circle in the third colour over the sheet's top edge, right of the
+     cover and clear of it. */
   .collage--home .b3 {
-    right: calc(-1 * var(--bleed));
-    top: -32px;
-    width: calc(var(--bleed) + 15%);
-    height: calc(210 * var(--u));
+    right: 1%;
+    top: -40px;
+    width: calc(170 * var(--u));
   }
   .collage--home .cover {
-    right: 18%;
+    right: 15%;
   }
   .collage--home .words {
     display: flex;
@@ -910,9 +912,14 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
       height: max(110px, calc(var(--content) * 0.22));
     }
 
-    /* No room on the home page for a square large enough. */
+    /* The orange circle over the sheet's lower left corner. */
     .collage--home .b2 {
-      display: none;
+      left: 4%;
+      bottom: 0;
+      width: 26%;
+    }
+    .collage--home .stage {
+      padding-bottom: 40px;
     }
     /* The third piece over the block's foot, clear of a narrower cover. */
     .collage--right .cover {
@@ -926,14 +933,13 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
       height: max(100px, calc(var(--content) * 0.3));
     }
     .collage--home .stage {
-      padding-top: calc(var(--content) * 0.3 + 12px);
+      padding-top: calc(var(--content) * 0.26 + 12px);
     }
     .collage--home .b3 {
-      right: 0;
+      right: 2%;
       left: auto;
       top: 0;
-      width: 30%;
-      height: calc(var(--content) * 0.3);
+      width: 22%;
     }
     .collage--right .cover,
     .collage--home .cover {
