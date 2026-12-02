@@ -433,7 +433,7 @@ content:
   # ── About and site details ────────────────────────────────────────────────
   - name: about
     label: About
-    description: The bio and photo. The home page shows the short bio and the photo.
+    description: The bio and photos. The home page shows the short bio and the home page photo.
     type: file
     path: src/content/pages/about.md
     format: yaml-frontmatter
@@ -455,6 +455,16 @@ content:
         label: Photo credit
         type: string
         description: The photographer's name, shown under the photo.
+      - name: headshot
+        label: Home page photo
+        type: image
+        description: Optional. Shown beside the short bio on the home page. Blank uses the photo above.
+        options:
+          path: src/assets
+      - name: headshotAlt
+        label: Home page photo description
+        type: string
+        description: What it shows, for people who can't see it.
       - name: short
         label: Short bio
         type: text

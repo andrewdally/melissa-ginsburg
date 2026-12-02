@@ -29,7 +29,7 @@ const bioSentences = (about?.body ?? '').replace(/\s+/g, ' ').trim().split(/(?<=
 const bioShort =
   about?.data.short ??
   (bioSentences.length > 1 ? `${bioSentences[0]} ${bioSentences[bioSentences.length - 1]}` : bioSentences[0]);
-const photo = about?.data.photo;
+const photo = about?.data.headshot ?? about?.data.photo;
 ---
 
 <Base home image={featured.data.cover}>
@@ -77,9 +77,14 @@ const photo = about?.data.photo;
       bioShort && (
         <Row class="major about">
           {photo && (
-            <a slot="note" class="headshot" href={url('/about')} tabindex="-1" aria-hidden="true">
-              <Image src={photo} alt="" widths={[200, 400]} sizes="200px" />
-            </a>
+            <Image
+              slot="note"
+              class="headshot"
+              src={photo}
+              alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
+              widths={[200, 400]}
+              sizes="(max-width: 760px) 140px, 200px"
+            />
           )}
           <p set:html={inline(bioShort)} />
           <p class="more links">
@@ -143,18 +148,17 @@ const photo = about?.data.photo;
   .frame > :global(.row.about) {
     align-items: start;
   }
-  .headshot {
+  .frame :global(.headshot) {
     display: block;
     width: min(200px, 100%);
     margin-left: auto;
-    padding: 0;
   }
   .more {
     margin-top: 8px;
     font-size: 16px;
   }
   @media (max-width: 760px) {
-    .headshot {
+    .frame :global(.headshot) {
       width: 140px;
       margin: 0 0 8px;
     }

@@ -224,6 +224,9 @@ const pages = defineCollection({
       photoAlt: optional(z.string()),
       /** Who took the photo, shown under it. */
       photoCredit: optional(z.string()),
+      /** The photo beside the short bio on the home page. Blank: the About photo. */
+      headshot: optional(image()),
+      headshotAlt: optional(z.string()),
       /** The short bio on the home page. Blank: the bio's first and last sentences. */
       short: optional(z.string()),
     }),

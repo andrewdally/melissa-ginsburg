@@ -1,7 +1,10 @@
 ---
 title: About
-photo: ../../assets/melissa.jpg
-photoAlt: Melissa Ginsburg in a blue dress, leaning on a stair rail
+photo: ../../assets/melissa-brick-wall.jpg
+photoAlt: Melissa Ginsburg in red glasses and an olive top, arms folded, against a brick wall
+photoCredit: Tenola Plaxico
+headshot: ../../assets/melissa-stairs.jpg
+headshotAlt: Melissa Ginsburg smiling on a stairway
 short: Melissa Ginsburg is the author of three poetry collections, two novels, and three poetry chapbooks. She teaches creative writing and directs the MFA Program at the University of Mississippi in Oxford.
 ---
 

@@ -37,13 +37,15 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
                 sizes="(max-width: 760px) 56vw, 300px"
                 loading="eager"
               />
-              {photoCredit && <p class="credit">Photo: {photoCredit}</p>}
             </div>
           </div>
         )
       }
-      <div class="col-read prose bio">
-        <Content />
+      <div class="col-read bio">
+        <div class="prose">
+          <Content />
+        </div>
+        {photo && photoCredit && <p class="credit">Author photo by {photoCredit}</p>}
       </div>
     </section>
 
@@ -147,13 +149,13 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
   }
 
   /* The first sentence large, in Display; the rest at reading size. */
-  .bio :global(p:first-child) {
+  .bio .prose > :global(p:first-child) {
     font-family: var(--display);
     font-size: 40px;
     line-height: 1.15;
     text-wrap: balance;
   }
-  .bio :global(p:nth-child(2)) {
+  .bio .prose > :global(p:nth-child(2)) {
     margin-top: 32px;
     text-indent: 0;
   }
@@ -165,7 +167,7 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
   }
 
   .credit {
-    margin-top: 8px;
+    margin-top: var(--space-s);
     font-size: 14px;
     font-style: italic;
     color: var(--muted);
@@ -211,10 +213,10 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
     .bio {
       padding-top: var(--space-m);
     }
-    .bio :global(p:first-child) {
+    .bio .prose > :global(p:first-child) {
       font-size: 30px;
     }
-    .bio :global(p:nth-child(2)) {
+    .bio .prose > :global(p:nth-child(2)) {
       margin-top: 24px;
     }
   }
