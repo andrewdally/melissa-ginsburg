@@ -1,9 +1,11 @@
 ---
 // A book on the collage wall: a block of its main colour with the title set on
-// it (bottom left), and a second piece of its colours, in front of the tile or
-// behind it, at a position set per book (scrapPosition). Front pieces stay
-// clear of the title and the kind/year line. The whole tile is the link.
+// it (bottom left), and a second piece of its colours, always in front of the
+// tile. A tile with a `place` is set by hand (lib/places.ts). Without one, the
+// tile's size comes from the book file, and its piece crosses the tile's top
+// edge in a band kept clear of words. The whole tile is the link.
 import { kindAndYear, type Book } from '../lib/books';
+import type { Place } from '../lib/places';
 import { textColor } from '../lib/color';
 import { fitStyle } from '../lib/fit';
 import { url } from '../lib/url';
@@ -11,53 +13,34 @@ import { url } from '../lib/url';
 interface Props {
   book: Book;
   index: number;
-  /** Placed by hand by the wall, which also places its piece, in front. */
-  placed?: boolean;
+  place?: Place;
 }
 
-const { book, index, placed = false } = Astro.props;
-const { title, color, color2, color3, textOn, tile, shape, scrapPosition, scrapLayer, scrapColor } = book.data;
+const { book, index, place } = Astro.props;
+const { title, color, color2, color3, textOn, tile, shape, scrapColor } = book.data;
 const pieceColor = scrapColor === 'color3' ? (color3 ?? color2) : color2;
-const round = shape === 'circle';
 
-// A new book without its own settings takes the next in this cycle.
-const CYCLE = [
-  ['top-right', 'front'],
-  ['bottom-right', 'back'],
-  ['left', 'front'],
-  ['top-right', 'back'],
-] as const;
-const position = scrapPosition ?? CYCLE[index % 4][0];
-const layer = round ? 'front' : (scrapLayer ?? (scrapPosition ? 'back' : CYCLE[index % 4][1]));
-
-// The piece's size, as a share of the tile's width.
-const SIZE: Record<string, [rect: number, circle: number]> = {
-  'top-right': [0.45, 0.4],
-  'bottom-right': [0.4, 0.45],
-  left: [0.4, 0.45],
-  'top-left': [0.4, 0.4],
-  above: [0.35, 0.35],
-  right: [0.4, 0.4],
-};
-const pct = SIZE[position][round ? 1 : 0];
-
-// A piece behind the tile on its right side would be hidden by the next tile
-// (which overlaps this one by 20px), so the tile is raised above the next one.
-const raise = layer === 'back' && ['right', 'bottom-right', 'top-right', 'above'].includes(position);
+const placeStyle = (p: Place) => [
+  `--x: ${p.x}; --y: ${p.y}px; --tile-w: ${p.w}; --tile-h: ${p.h}px; --covered: ${p.covered ?? 0}`,
+  `--px: ${p.piece.x - p.x}; --py: ${p.piece.y - p.y}px; --pw: ${p.piece.w}; --ph: ${p.piece.h}`,
+  p.phone.left && `--ml: ${p.phone.left}`,
+  p.phone.right && `--mr: ${p.phone.right}`,
+  `--mt: ${p.phone.top}; --mw: ${p.phone.width}; --mh: ${p.phone.height}`,
+];
 
 const style = [
   `--c1: ${color}`,
   `--on: ${textColor(textOn)}`,
   pieceColor && `--c2: ${pieceColor}`,
-  `--pct: ${pct}`,
   `--i: ${index}`,
+  ...(place ? placeStyle(place) : []),
 ]
   .filter(Boolean)
   .join('; ');
 ---
 
 <a
-  class:list={['tile', tile, placed ? 'front' : [`at-${position}`, layer, { raise }], { round }]}
+  class:list={['tile', tile, place ? 'by-hand' : ['auto', `cut-${index % 4}`], { round: shape === 'circle' }]}
   href={url(`/books/${book.id}`)}
   style={style}
 >
@@ -71,58 +54,41 @@ const style = [
 <style>
   /*
    * Stacking. The tile itself doesn't stack (no z-index); its face and piece
-   * take their places in the wall's stacking (Wall.astro isolates it). Across a
-   * row each face lies over the one before. A piece behind lies just under its
-   * own face; a raised tile's face and piece lie over the next tile. Pieces in
-   * front lie over everything.
+   * take their places in the group's stacking (Wall.astro isolates it). Each
+   * face lies over the one before, and every piece lies over every face.
    */
   .tile {
-    --tw: var(--w);
-    /* The piece: its share of the tile's width, never more than most of its height. */
-    --s: min(calc(var(--pct) * var(--tw)), calc(var(--h) * 0.62));
-    --fz: calc(10 + var(--i) * 10);
     position: relative;
-    display: block;
+    display: flex;
     flex: none;
     width: var(--w);
-    height: var(--h);
+    min-height: var(--h);
     max-width: 100%;
     padding: 0;
     text-decoration: none;
     color: var(--on);
-  }
-  .tile.raise {
-    --fz: calc(23 + var(--i) * 10);
+    --pad-r: 24px;
   }
   .face {
     position: relative;
-    z-index: var(--fz);
+    z-index: calc(10 + var(--i));
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    height: 100%;
-    padding: 22px 24px;
+    width: 100%;
+    padding: 22px var(--pad-r) 22px 24px;
     background: var(--c1);
   }
   .piece {
     position: absolute;
-    z-index: calc(var(--fz) - 5);
-    width: var(--s);
-    height: calc(var(--s) * 0.85);
+    z-index: 1000;
     background: var(--c2);
   }
-  .raise .piece {
-    z-index: calc(var(--fz) - 1);
-  }
-  .front .piece {
-    z-index: 1000;
-  }
   .round .piece {
-    height: var(--s);
     border-radius: 50%;
   }
   .t {
-    font-size: min(var(--t), calc((var(--w) - 48px) / var(--word-em)));
+    font-size: min(var(--t), calc((var(--w) - 24px - var(--pad-r)) / var(--word-em)));
     line-height: 0.95;
   }
   .tile:hover .t {
@@ -142,120 +108,74 @@ const style = [
   .wide { --w: 370px; --h: 280px; --t: 56px; }
   .small { --w: 290px; --h: 240px; --t: 54px; }
 
-  /* Positions. Pieces reach out 18-20px past a side and 22px past the top or
-     bottom, so they stick out across two edges and never line up with the
-     tile's. */
-  .at-top-right .piece {
-    right: -18px;
-    top: -22px;
-  }
-  .at-top-right.round .piece {
-    top: 0;
-    transform: translateY(-30%);
-  }
-  .at-top-left .piece {
-    left: -18px;
-    top: -22px;
-  }
-  .at-bottom-right .piece {
-    right: -18px;
-    bottom: -22px;
-  }
-  /* A circle in front at the bottom right hangs half below the tile, away
-     from the end of a long title. */
-  .at-bottom-right.round .piece {
-    right: 0;
-    bottom: 0;
-    transform: translateY(60%);
-  }
-  /* On the left edge, centred a third of the way down. */
-  .at-left .piece {
-    left: -18px;
-    top: calc(var(--h) * 0.33 - var(--s) / 2);
-  }
-  /* Rising above the tile at its top right. */
-  .at-above .piece {
-    right: -20px;
-    top: calc(var(--s) * -0.35);
-  }
-  /* A tucked edge: mostly behind the tile, a strip showing at the right,
-     high enough to clear the next tile's title. */
-  .at-right .piece {
-    right: -14px;
-    top: 8%;
-    height: 28%;
+  @media (min-width: 901px) {
+    .by-hand {
+      --w: calc(var(--tile-w) * var(--u));
+      --h: var(--tile-h);
+      --pad-r: max(24px, calc(var(--covered) * var(--u) + 6px));
+      position: absolute;
+      left: calc(var(--x) * var(--u));
+      top: var(--y);
+    }
+    .by-hand .piece {
+      left: calc(var(--px) * var(--u));
+      top: var(--py);
+      width: calc(var(--pw) * var(--u));
+      height: calc(var(--ph) * var(--u));
+    }
   }
 
-  /* What hangs below a tile counts toward its height in the row, so the wall
-     ends at its lowest edge and the gap below it is measured from there. */
-  .at-bottom-right {
-    margin-bottom: 22px;
+  /* Automatic pieces. Each rises over the tile's top edge and reaches at most
+     52px down it, within the tile's own width, so it can't touch a neighbour's
+     words; the face keeps that band free, growing if the title is long. */
+  .auto .face {
+    padding-top: 66px;
   }
-  .at-bottom-right.round {
-    margin-bottom: calc(var(--s) * 0.6);
+  .auto.round .piece {
+    width: auto;
+    aspect-ratio: 1;
   }
+  .cut-0 .piece { right: 9%; top: -32px; width: 34%; height: 78px; }
+  .cut-1 .piece { left: 16%; top: -40px; width: 20%; height: 70px; }
+  .cut-2 .piece { right: 14%; top: -18px; width: 13%; height: 70px; }
+  .cut-3 .piece { left: 46%; top: -36px; width: 27%; height: 62px; }
 
-  /* Below 900px the wall becomes a pile; see Wall.astro. */
+  /* At 900px and below the wall becomes a pile; see Wall.astro. */
   @media (max-width: 900px) {
     .tile {
-      --tw: calc(var(--pw) * (var(--content) - 28px));
-      /* Down the pile, each tile lies over the top of the next. */
-      --fz: calc(900 - var(--i) * 10);
-      width: calc(var(--pw) * 100%);
-      margin-bottom: 0;
-    }
-    .tile.raise {
-      --fz: calc(900 - var(--i) * 10);
-    }
-    .tile.raise .piece {
-      z-index: calc(var(--fz) - 5);
-    }
-    .front .piece {
-      z-index: 2000;
+      width: calc(var(--share) * 100%);
     }
     .face {
+      /* Down the pile, each tile lies over the top of the next. */
+      z-index: calc(900 - var(--i));
       padding: 16px 18px;
     }
     .t {
-      font-size: min(var(--t), calc((var(--content) * var(--pw) - 36px) / var(--word-em)));
+      font-size: min(var(--t), calc(((var(--content) - 28px) * var(--share) - 36px) / var(--word-em)));
     }
     .k {
       margin-top: 8px;
       font-size: 14px;
     }
-    .large { --pw: 0.88; --h: 230px; --t: 46px; }
-    .tall { --pw: 0.72; --h: 240px; --t: 42px; }
-    .wide { --pw: 0.82; --h: 190px; --t: 42px; }
-    .small { --pw: 0.68; --h: 170px; --t: 40px; }
-    /* Pieces reach 14px past a side and 12px past the top or bottom. */
-    .at-top-right .piece,
-    .at-above .piece {
-      right: -14px;
-      top: -12px;
+    .large { --share: 0.88; --h: 230px; --t: 46px; }
+    .tall { --share: 0.72; --h: 240px; --t: 42px; }
+    .wide { --share: 0.82; --h: 190px; --t: 42px; }
+    .small { --share: 0.68; --h: 170px; --t: 40px; }
+
+    .by-hand .piece {
+      left: var(--ml, auto);
+      right: var(--mr, auto);
+      top: var(--mt);
+      width: var(--mw);
+      height: var(--mh);
     }
-    .at-top-right.round .piece {
-      top: 0;
-      transform: translateY(-25%);
+    /* Automatic pieces cross a side here, below the tile above. */
+    .auto .face {
+      padding-top: 70px;
     }
-    .at-top-left .piece {
-      left: -14px;
-    }
-    .at-left .piece {
-      left: -14px;
-    }
-    .at-top-left .piece {
-      top: -12px;
-    }
-    .at-bottom-right .piece {
-      right: -14px;
-      bottom: -12px;
-    }
-    .at-bottom-right.round .piece {
-      bottom: 0;
-      transform: translateY(35%);
-    }
-    .at-right .piece {
-      right: -14px;
-    }
+    .cut-0 .piece { right: -14px; top: 18px; width: 30%; height: 44px; }
+    .cut-1 .piece { left: auto; right: -12px; top: 22px; width: 20%; height: 40px; }
+    .cut-2 .piece { right: auto; left: -14px; top: 18px; width: 24%; height: 38px; }
+    .cut-3 .piece { left: -10px; top: 20px; width: 34%; height: 42px; }
   }
 </style>

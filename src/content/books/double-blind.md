@@ -14,8 +14,6 @@ collage: left
 mirror: true
 shape: circle
 tile: small
-scrapPosition: top-right
-scrapLayer: front
 buy:
   - label: Dancing Girl Press
     url: https://dulcetshop.myshopify.com/products/double-blind-melissa-ginsburg

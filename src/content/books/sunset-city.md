@@ -12,8 +12,6 @@ color3: "#151820"
 textOn: paper
 collage: right
 tile: tall
-scrapPosition: bottom-right
-scrapLayer: back
 buy:
   - label: Square Books
     url: https://squarebooks.com/book/9780062429704

@@ -1,125 +1,109 @@
 ---
-// Books as overlapping colour tiles, never a uniform grid. Offsets and stacking
-// vary by position from a fixed pattern; each book sets only its tile size.
-// Below 900px (where tiles of these sizes would cover each other's titles) the
-// wall becomes an offset pile, alternating left and right.
-// `placed` is the home page's row of four, laid out by hand below.
+// Books as overlapping colour tiles, never a uniform grid. Books listed in
+// `places` are set by hand (lib/places.ts), always the same. Any other book is
+// laid out automatically, in a row of its own: above the placed ones if it's
+// newer than all of them, else below. Without `places`, or if one of its
+// books is missing, the whole wall is automatic.
+// At 900px and below (where tiles of these sizes would cover each other's
+// titles) every wall becomes an offset pile, alternating left and right.
 import WallTile from './WallTile.astro';
 import type { Book } from '../lib/books';
+import type { Places } from '../lib/places';
 
 interface Props {
+  /** Newest first. */
   books: Book[];
   label?: string;
-  placed?: boolean;
+  places?: Places;
 }
 
-const { books, label = 'Books', placed = false } = Astro.props;
+const { books, label = 'Books', places } = Astro.props;
+const complete = !!places && Object.keys(places.books).every((id) => books.some((b) => b.id === id));
+const isPlaced = (book: Book) => complete && book.id in places!.books;
+const first = books.findIndex(isPlaced);
+const newer = complete ? books.slice(0, first) : books;
+const placed = books.filter(isPlaced);
+const older = complete ? books.slice(first).filter((b) => !isPlaced(b)) : [];
 ---
 
-<nav class:list={['wall', { placed }]} aria-label={label}>
-  {books.map((book, i) => <WallTile book={book} index={i} placed={placed} />)}
+<nav class="wall" aria-label={label}>
+  {newer.length > 0 && <div class="group auto">{newer.map((book, i) => <WallTile book={book} index={i} />)}</div>}
+  {
+    placed.length > 0 && (
+      <div class="group placed" style={`--wall-h: ${places!.height}px`}>
+        {placed.map((book, i) => (
+          <WallTile book={book} index={i} place={places!.books[book.id]} />
+        ))}
+      </div>
+    )
+  }
+  {
+    older.length > 0 && (
+      <div class="group auto">
+        {older.map((book, i) => (
+          <WallTile book={book} index={newer.length + i} />
+        ))}
+      </div>
+    )
+  }
 </nav>
 
 <style>
-  /* Each tile overlaps the one before by 20px. A tile's second piece may
-     reach 18-20px past its left or right side and up above it; the wall is
-     padded so every piece stays inside the outer margins. The wall is its
-     own stacking context for the tiles' faces and pieces (WallTile.astro). */
-  .wall {
+  /* Each group is its own stacking context for its tiles' faces and pieces
+     (WallTile.astro). */
+  .group {
     isolation: isolate;
+  }
+  .group + .group {
+    margin-top: var(--space-m);
+  }
+  .placed {
+    position: relative;
+    height: var(--wall-h);
+  }
+
+  /* Automatic: each tile overlaps the one before by 20px. Pieces rise up to
+     40px over a tile's top: the padding and the gap between rows hold them. */
+  .auto {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     row-gap: var(--space-m);
-    padding: 24px 20px 0 38px;
+    padding: 40px 0 0 20px;
   }
-  .wall > :global(*) {
+  .auto > :global(*) {
     margin-left: -20px;
   }
-  .wall > :global(:nth-child(6n + 1)) { margin-top: 40px; }
-  .wall > :global(:nth-child(6n + 2)) { margin-top: 0; }
-  .wall > :global(:nth-child(6n + 3)) { margin-top: 96px; }
-  .wall > :global(:nth-child(6n + 4)) { margin-top: 24px; }
-  .wall > :global(:nth-child(6n + 5)) { margin-top: 72px; }
-  .wall > :global(:nth-child(6n + 6)) { margin-top: 8px; }
+  .auto > :global(:nth-child(5n + 1)) { margin-top: 40px; }
+  .auto > :global(:nth-child(5n + 2)) { margin-top: 0; }
+  .auto > :global(:nth-child(5n + 3)) { margin-top: 96px; }
+  .auto > :global(:nth-child(5n + 4)) { margin-top: 24px; }
+  .auto > :global(:nth-child(5n + 5)) { margin-top: 72px; }
 
   @media (max-width: 900px) {
-    /* Pieces reach 14px past the sides and 12px over the top: room for both,
-       inside the margins. */
-    .wall {
-      flex-direction: column;
-      flex-wrap: nowrap;
+    /* Room at the sides for the pieces, inside the margins. */
+    .group {
+      display: flex;
+      flex-flow: column nowrap;
+      align-items: flex-start;
       row-gap: 0;
+      height: auto;
       padding: 0 14px;
     }
-    .wall > :global(*) {
+    .group > :global(*) {
       margin-left: 0;
     }
-    .wall > :global(:nth-child(even)) {
+    .group > :global(:nth-child(even)) {
       margin-left: auto;
     }
-    .wall > :global(:nth-child(6n + 1)) { margin-top: -10px; }
-    .wall > :global(:nth-child(6n + 2)) { margin-top: -14px; }
-    .wall > :global(:nth-child(6n + 3)) { margin-top: -8px; }
-    .wall > :global(:nth-child(6n + 4)) { margin-top: -16px; }
-    .wall > :global(:nth-child(6n + 5)) { margin-top: -12px; }
-    .wall > :global(:nth-child(6n + 6)) { margin-top: -10px; }
-    .wall > :global(:first-child) {
+    .group > :global(:nth-child(6n + 1)) { margin-top: -10px; }
+    .group > :global(:nth-child(6n + 2)) { margin-top: -14px; }
+    .group > :global(:nth-child(6n + 3)) { margin-top: -8px; }
+    .group > :global(:nth-child(6n + 4)) { margin-top: -16px; }
+    .group > :global(:nth-child(6n + 5)) { margin-top: -12px; }
+    .group > :global(:nth-child(6n + 6)) { margin-top: -10px; }
+    .group > :global(:first-child) {
       margin-top: 0;
     }
-  }
-
-  /*
-   * The home page's four books, each tile and its piece placed by hand, always
-   * the same: Doll Apollo, The House Uptown, Sunset City, Dear Weather Ghost
-   * (the order is set in pages/index.astro). Every piece lies in front, clear
-   * of every title and date line.
-   */
-  @media (min-width: 901px) {
-    /* Measured from the wall's top left corner. Across (--x, --px) and widths
-       (--tw0, --pw0) are out of 1360 and shrink with the page, as do the
-       pieces' heights (--ph0); down (--y, --py) and tile heights are px. */
-    .placed {
-      display: block;
-      position: relative;
-      height: 600px;
-      padding: 0;
-    }
-    .placed > :global(.tile) {
-      --w: calc(var(--tw0) * var(--u));
-      position: absolute;
-      left: calc(var(--x) * var(--u));
-      top: calc(var(--y) * 1px);
-      margin: 0;
-    }
-    .placed > :global(.tile .piece) {
-      left: calc((var(--px) - var(--x)) * var(--u));
-      top: calc((var(--py) - var(--y)) * 1px);
-      width: calc(var(--pw0) * var(--u));
-      height: calc(var(--ph0) * var(--u));
-    }
-    .placed > :global(.tile:nth-child(1)) {
-      --x: 0; --y: 162; --tw0: 352; --h: 262px;
-      --px: 190; --py: 396; --pw0: 140; --ph0: 146;
-    }
-    .placed > :global(.tile:nth-child(2)) {
-      --x: 318; --y: 78; --tw0: 286; --h: 431px;
-      --px: 497; --py: 110; --pw0: 168; --ph0: 168;
-    }
-    .placed > :global(.tile:nth-child(3)) {
-      --x: 592; --y: 247; --tw0: 338; --h: 352px;
-      --px: 912; --py: 366; --pw0: 74; --ph0: 190;
-    }
-    .placed > :global(.tile:nth-child(4)) {
-      --x: 871; --y: 44; --tw0: 452; --h: 297px;
-      --px: 1240; --py: 62; --pw0: 112; --ph0: 116;
-    }
-  }
-  /* In the pile, each piece is placed on its own tile. */
-  @media (max-width: 900px) {
-    .placed > :global(.tile:nth-child(1) .piece) { left: 46%; top: -14px; width: 48%; height: 66px; }
-    .placed > :global(.tile:nth-child(2) .piece) { right: -26px; top: 14px; width: 88px; height: 88px; }
-    .placed > :global(.tile:nth-child(3) .piece) { right: -22px; top: 44px; width: 38px; height: 100px; }
-    .placed > :global(.tile:nth-child(4) .piece) { left: 52%; top: -20px; width: 84px; height: 36px; }
   }
 </style>

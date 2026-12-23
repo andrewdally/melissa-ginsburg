@@ -22,7 +22,7 @@ Good to know:
 
 - **Events** are news items dated the day of the event (a festival over several
   days also gets a **Last day**). Put the venue, city and time in the text. The
-  News page lists items newest first, so upcoming events sit at the top.
+  News page lists what's coming, soonest first, then what's past, newest first.
 - **New poems** are added at the bottom of the list. Drag the new poem to the top:
   the list is newest first.
 - **Images** upload to `src/assets` (covers to `src/assets/covers`). Cover
@@ -63,11 +63,16 @@ and `url`) go under its text, one to a line; `endDate` makes the date a range.
 The home page shows the featured book with a pale sheet of its main colour behind
 the cover and two rectangles, in its second and third colours.
 
-"Also by Melissa" on the home page is always the same four books, placed by hand:
-the list is `ROW` in `src/pages/index.astro` and the positions are at the end of
-`src/components/Wall.astro`. A new book appears on the Books page without
-changing that row. If one of the four becomes the featured book, the row goes
-back to the automatic layout until it's placed again.
+The walls of books (the Books page, and "Also by Melissa" on the home page) are
+placed by hand in `src/lib/places.ts`: where each tile and its accent sits, on a
+wide screen and on a phone. The accent is always in front, and never on a title
+or date.
+
+A new book needs none of that. It appears on the Books page by itself, in a row
+above the others (or below, if it's older), with its accent clear of the words.
+To give it a place among the others, add it to `BOOKS` in that file. The home
+page's row stays the same four books; if one of them becomes the featured book,
+that row is laid out automatically until `HOME` is changed.
 
 To open the Poems &c. page with a few lines from a poem, add an `excerpt` to that
 poem in `poems.json` (line breaks as `\n`). The first poem with one is shown.
@@ -96,11 +101,9 @@ Each book file sets its own look; no page has CSS of its own.
 | `textOn` | `ink` or `paper`: the colour of words set on `color`. Leave it out to use whichever reads better. The build stops with a message if the words wouldn't be readable (4.5:1 contrast). |
 | `collage` | The top of the book page: `left` (the title crosses the colour, as for *Runoff*), `tower` (a tall narrow block off the edge of the page, as for *Doll Apollo*), `band` (a broad band off the edge of the page with the cover half off its end, as for *Arbor*), `door` (a tall narrow block down from the top of the page like a doorway, the cover half off it, as for *The House Uptown*), `column` (a tall block down from the top of the page behind the cover, the title level with the cover's top, as for *Arbor*), `right` (as for *Sunset City*) or `framed` (as for *Apollo*). `left` only works where ink reads on `color`; leave it out to get `left` for a light colour and `framed` for a dark one. Give books next to each other on the Books page different collages. |
 | `mirror` | `true` to flip the collage left to right. |
-| `shape` | `circle` only where the cover has a circle in it (a moon, a light, a target): the `color2` piece becomes a circle over an edge or corner of the main block (behind it in the `framed` collage), and the book's piece on the wall is a circle too, always in front. Leave it out otherwise. |
-| `scrapPosition` | Where the tile's second piece sits on the wall: `top-right`, `bottom-right`, `left` (a third of the way down the left edge), `top-left`, `above` (rising above the top right) or `right` (a thin edge tucked behind the right side). Give books next to each other different positions. Leave it out to cycle through `top-right`, `bottom-right`, `left`, `top-right` along the wall. |
-| `scrapLayer` | `front` to lay that piece over the tile, `back` to tuck it behind. Front pieces stay clear of the title. A circle is always in front. |
+| `shape` | `circle` only where the cover has a circle in it (a moon, a light, a target): the `color2` piece becomes a circle over an edge or corner of the main block (behind it in the `framed` collage) and the book's piece on the wall is a circle too. Leave it out otherwise. |
 | `scrapColor` | `color3` to use the third colour for the wall piece instead of `color2`. |
-| `tile` | The book's tile on the wall of books: `large`, `tall`, `wide` (the default) or `small` (the default for chapbooks). |
+| `tile` | The size of the book's tile on the wall of books (on a wide screen, only until it's placed by hand): `large`, `tall`, `wide` (the default) or `small` (the default for chapbooks). |
 | `excerpt` | A few lines from the book. Line breaks are kept; a blank line starts a new stanza. |
 | `excerptStagger` | `true` to indent every other line of the excerpt. |
 | `buy` | Order links, each a `label` and `url`, best first. The top of the book page shows the first three as "Order from A / B / C", and the rest follow the description as "Also from"; the home page uses the first one. Add `signed: true` to a shop (Square Books) to give it a line of its own, at the top of the book page and on the home page: "Order a signed copy from Square Books". |
