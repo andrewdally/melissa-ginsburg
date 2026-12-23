@@ -8,7 +8,7 @@ import { lineEm } from '../lib/fit';
 
 interface Props {
   text: string;
-  /** Indent every other line (not on a phone). */
+  /** Indent every other line. */
   stagger?: boolean;
   /** "page": large, in the wide column. "hero": at reading size, in place. */
   variant?: 'page' | 'hero';
@@ -91,8 +91,9 @@ const style = `--longest: ${longest.toFixed(2)}`;
       font-size: 23px;
       line-height: 1.4;
     }
+    /* Shallower, but still there; a wrapped line's words hang well past it. */
     .stagger .line:nth-child(even) {
-      margin-left: 0;
+      margin-left: 1em;
     }
   }
 </style>

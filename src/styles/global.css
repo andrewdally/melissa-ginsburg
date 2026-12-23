@@ -56,8 +56,8 @@ html {
 }
 
 /* The paper is the page itself (html), so colour pieces can lie between it and
-   the text (z-index: -1); see Edge.astro. The body is a full-height column, so
-   the footer sits at the bottom of the window on a short page. */
+   the text (z-index: -1); see Edge.astro. The body is a column at
+   least as tall as the window. */
 body {
   display: flex;
   flex-direction: column;
@@ -124,10 +124,15 @@ em,
 i {
   font-style: italic;
 }
+/* An italic f leans into the space after it ("Runoff treads"); the class is
+   set where a title ending in f is followed by a space (lib/inline.ts, and
+   astro.config.mjs for Markdown). */
+.f-end {
+  margin-right: 0.08em;
+}
 /* A title inside italic text (a credit, a note) is set upright. */
 :is(em, i) :is(em, i),
-.note :is(em, i),
-.footer-line :is(em, i) {
+.note :is(em, i) {
   font-style: normal;
 }
 

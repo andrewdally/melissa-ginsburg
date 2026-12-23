@@ -5,9 +5,10 @@ on:
   # Every change to main, including edits saved from the content editor.
   push:
     branches: [main]
-  # Weekly rebuild, so date-based wording (e.g. "Preorder" → "Order") updates on its own.
+  # Rebuilt early every morning (Central time), so past events drop down the News
+  # page and date-based wording (e.g. "Preorder" → "Order") updates on its own.
   schedule:
-    - cron: '17 11 * * 1'
+    - cron: '17 11 * * *'
   # The "Run workflow" button on the Actions tab.
   workflow_dispatch:
 

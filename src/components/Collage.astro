@@ -31,8 +31,8 @@ const { title, kind, publisher, publisherUrl, cover, coverAlt, color, color2, co
 // A circle (only where the cover has one) lies in front of the main block,
 // over an edge or corner; in "framed" (Apollo's moon) it's partly hidden behind.
 // The home hero always uses its own layout, whatever the book's own preset:
-// a pale sheet of the main colour behind the cover, and two circles, one in
-// the main colour and one in the third.
+// a pale sheet of the main colour behind the cover, and two rectangles, in the
+// second and third colours.
 const home = variant === 'home';
 const circle = !home && shape === 'circle' && !!color2;
 const preset = home ? 'home' : book.data.collage;
@@ -48,7 +48,7 @@ const lines = Math.max(1, Math.ceil((textEm(title) * size) / (1360 * share)));
 
 const style = [
   `--c1: ${home ? pastel(color) : color}`,
-  color2 && `--c2: ${home ? color : color2}`,
+  color2 && `--c2: ${color2}`,
   color3 && `--c3: ${color3}`,
   `--ratio: ${(cover.width / cover.height).toFixed(4)}`,
   `--lines: ${lines}`,
@@ -73,8 +73,8 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     {circle && behind && <div class="blk b2 round" aria-hidden="true" />}
     <div class="blk b1" aria-hidden="true"></div>
     {circle && !behind && <div class="blk b2 round" aria-hidden="true" />}
-    {color2 && !circle && <div class:list={['blk', 'b2', { round: home }]} aria-hidden="true" />}
-    {color3 && <div class:list={['blk', 'b3', { round: home }]} aria-hidden="true" />}
+    {color2 && !circle && <div class="blk b2" aria-hidden="true" />}
+    {color3 && <div class="blk b3" aria-hidden="true" />}
     <div class:list={['cover', { hairline }]}>
       {
         variant === 'home' ? (
@@ -115,14 +115,18 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
         </>
       ) : (
         <>
-          <div class="foot">
+          <div class="head">
             <p class="label">{heroLabel(book)}</p>
             <h2 class="display title" style={fitStyle(title)}>
               <a href={href}>{title}</a>
             </h2>
-            {lead && <Excerpt text={lead} stagger={excerptStagger} variant="hero" />}
             <OrderLinks book={book} max={1} class="hero-order" />
           </div>
+          {lead && (
+            <div class="lead">
+              <Excerpt text={lead} stagger={excerptStagger} variant="hero" />
+            </div>
+          )}
         </>
       )
     }
@@ -665,9 +669,9 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
   }
 
   /* ---------- home: the featured book. The block runs down to the last line
-     of the words; a small square is tucked into its lower left corner and
-     hangs below it, a scrap crosses its top. The collage's box takes in the
-     square, so the gap below is measured from its edge. ---------- */
+     of the poem; a rectangle lies over its lower left corner and hangs
+     below it, a taller one crosses its top. The collage's box takes in the
+     lower one, so the gap below is measured from its edge. ---------- */
   .collage--home {
     --h: 648;
     --hang: calc(48 * var(--u));
@@ -687,18 +691,20 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     top: 0;
     bottom: var(--hang);
   }
-  /* A circle in the main colour over the sheet's lower left corner. */
+  /* The second colour, wide, over the sheet's lower left corner. */
   .collage--home .b2 {
-    left: calc(48% - 100 * var(--u));
-    width: calc(220 * var(--u));
+    left: calc(48% - 140 * var(--u));
+    width: calc(212 * var(--u));
+    aspect-ratio: 4 / 3;
     bottom: 0;
   }
-  /* A circle in the third colour over the sheet's top edge, right of the
-     cover and clear of it. */
+  /* The third colour, tall, over the sheet's top edge, right of the cover and
+     clear of it. */
   .collage--home .b3 {
-    right: 1%;
+    right: 0;
     top: -40px;
-    width: calc(170 * var(--u));
+    width: calc(96 * var(--u));
+    aspect-ratio: 1 / 2;
   }
   .collage--home .cover {
     right: 15%;
@@ -707,10 +713,13 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     display: flex;
     flex-direction: column;
     width: 36%;
+    padding-top: var(--cover-top);
   }
-  /* Label, title, lines and link in one group, on the block's bottom edge. */
-  .foot {
+  /* Label, title and order links level with the top of the cover, so the links
+     show without scrolling; the poem's lines at the foot, by the cover's end. */
+  .lead {
     margin-top: auto;
+    padding: var(--space-m) 0 calc(40 * var(--u));
   }
   .collage--home .label {
     margin-bottom: 20px;
@@ -721,8 +730,6 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
   }
   .collage--home :global(.hero-order) {
     margin-top: calc(var(--space-s) - 10px);
-    /* The last line sits on the block's bottom edge. */
-    margin-bottom: -0.3em;
   }
 
   /*
@@ -801,8 +808,8 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     .collage--home .label {
       margin-top: var(--space-s);
     }
-    .collage--home :global(.hero-order) {
-      margin-bottom: 0;
+    .lead {
+      padding: var(--space-s) 0 0;
     }
     .collage--home {
       padding-bottom: 0;
@@ -912,11 +919,12 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
       height: max(110px, calc(var(--content) * 0.22));
     }
 
-    /* The orange circle over the sheet's lower left corner. */
+    /* Both pieces are squares here. */
     .collage--home .b2 {
       left: 4%;
       bottom: 0;
       width: 26%;
+      aspect-ratio: 1;
     }
     .collage--home .stage {
       padding-bottom: 40px;
@@ -940,6 +948,7 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
       left: auto;
       top: 0;
       width: 22%;
+      aspect-ratio: 1;
     }
     .collage--right .cover,
     .collage--home .cover {

@@ -155,6 +155,12 @@ const ratio = photo ? (photo.width / photo.height).toFixed(4) : '0.67';
     line-height: 1.15;
     text-wrap: balance;
   }
+  /* Display has no italic: titles take the real Text Italic, sized so its small
+     letters are as tall as Display's (0.424em against 0.53em, a little over). */
+  .bio .prose > :global(p:first-child em) {
+    font-family: var(--text);
+    font-size: 0.82em;
+  }
   .bio .prose > :global(p:nth-child(2)) {
     margin-top: 32px;
     text-indent: 0;

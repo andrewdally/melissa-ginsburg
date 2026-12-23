@@ -12,8 +12,6 @@ color3: "#F9F7DE"
 textOn: paper
 collage: column
 tile: small
-scrapPosition: top-left
-scrapLayer: front
 buy:
   - label: New Michigan Press
     url: https://www.thediagram.com/nmp/books.html

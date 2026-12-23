@@ -8,4 +8,4 @@ links:
     url: https://squarebooks.com/book/9781639552016
 ---
 
-*Runoff*, Ginsburg’s third collection of poems, is out from Milkweed Editions on March 16, 2027. Launch readings will be posted here as they’re scheduled.
+*Runoff*, Ginsburg’s third collection of poems, is out from Milkweed Editions on March 16, 2027.

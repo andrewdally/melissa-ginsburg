@@ -22,7 +22,7 @@ content:
   # ── News & events ─────────────────────────────────────────────────────────
   - name: news
     label: News & events
-    description: Readings, events and news, newest first on the News page. A book's page links here when an item names it.
+    description: Readings, events and news. The News page lists what is coming, soonest first, then what is past. A book's page links here when an item names it.
     type: collection
     path: src/content/news
     filename: "{fields.date}-{hour}{minute}{second}.md"
@@ -392,32 +392,13 @@ content:
       - name: tile
         label: "Design: size on the wall of books"
         type: select
-        description: Blank is wide (small for chapbooks).
+        description: Blank is wide (small for chapbooks). For new books; the books on the wall now are placed by hand, but still use this on a phone.
         options:
           values:
             - { value: large, label: Large }
             - { value: tall, label: Tall }
             - { value: wide, label: Wide }
             - { value: small, label: Small }
-      - name: scrapPosition
-        label: "Design: wall piece position"
-        type: select
-        description: Where the second piece sits on the wall. Blank picks by position.
-        options:
-          values:
-            - { value: top-right, label: Top right }
-            - { value: bottom-right, label: Bottom right }
-            - { value: left, label: Left edge }
-            - { value: top-left, label: Top left }
-            - { value: above, label: Rising above }
-            - { value: right, label: Tucked behind the right edge }
-      - name: scrapLayer
-        label: "Design: wall piece layer"
-        type: select
-        options:
-          values:
-            - { value: front, label: In front }
-            - { value: back, label: Behind }
       - name: scrapColor
         label: "Design: wall piece colour"
         type: select
@@ -494,10 +475,6 @@ content:
         label: Site description
         type: text
         description: Used in search results and link previews.
-      - name: footerNote
-        label: Footer line
-        type: string
-        description: Optional. A line in italic at the foot of every page.
       - name: email
         label: Email
         type: string

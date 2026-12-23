@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Wall from '../../components/Wall.astro';
 import { getBooks } from '../../lib/books';
+import { BOOKS } from '../../lib/places';
 
 // Every book, newest first; the kind and year on each tile carry the grouping.
 const books = await getBooks();
@@ -11,7 +12,7 @@ const books = await getBooks();
   <div class="frame">
     <h1 class="visually-hidden">Books</h1>
     <div class="wall-top">
-      <Wall books={books} />
+      <Wall books={books} places={BOOKS} />
     </div>
   </div>
 </Base>

@@ -7,12 +7,19 @@ import Wall from '../components/Wall.astro';
 import Row from '../components/Row.astro';
 import site from '../data/site.json';
 import { getBooks, getFeaturedBook, isFullLength } from '../lib/books';
+import { HOME } from '../lib/places';
+import { tint } from '../lib/color';
 import { inline } from '../lib/inline';
 import { url } from '../lib/url';
 
 const featured = await getFeaturedBook();
 const books = await getBooks();
-const wall = books.filter((b) => isFullLength(b) && b.id !== featured.id);
+const others = books.filter((b) => isFullLength(b) && b.id !== featured.id);
+// "Also by Melissa" is four books placed by hand (lib/places.ts); a newer book
+// goes on the Books page and leaves this row as it is. If one of the four is
+// missing or featured, the row falls back to every other full-length book.
+const row = others.filter((b) => b.id in HOME.books);
+const wall = row.length === Object.keys(HOME.books).length ? row : others;
 
 // Context for the featured book, between the hero and the wall.
 const { title, homeBlurb, homePraise, praise } = featured.data;
@@ -38,7 +45,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
 
     {
       (blurb || quote) && (
-        <section class="major context" aria-label={`About ${title}`}>
+        <section class="context" style={`--band: ${tint(featured.data.color, 0.14)}`} aria-label={`About ${title}`}>
           {blurb && <p class="blurb" set:html={inline(blurb)} />}
           {quote && (
             <figure class="praise">
@@ -64,9 +71,9 @@ const photo = about?.data.headshot ?? about?.data.photo;
             Also by Melissa
           </h2>
           <div class="wall-wrap">
-            <Wall books={wall} label="Also by Melissa" />
+            <Wall books={wall} label="Also by Melissa" places={HOME} />
           </div>
-          <p class="all-books">
+          <p class:list={['all-books', wall === row && 'beside']}>
             <a href={url('/books')}>All books</a>
           </p>
         </section>
@@ -77,14 +84,15 @@ const photo = about?.data.headshot ?? about?.data.photo;
       bioShort && (
         <Row class="major about">
           {photo && (
-            <Image
-              slot="note"
-              class="headshot"
-              src={photo}
-              alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
-              widths={[200, 400]}
-              sizes="(max-width: 760px) 140px, 200px"
-            />
+            <div slot="note" class="portrait" style={`--sheet: ${site.aboutColors.second}`}>
+              <Image
+                class="headshot"
+                src={photo}
+                alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
+                widths={[200, 400]}
+                sizes="(max-width: 760px) 140px, 200px"
+              />
+            </div>
           )}
           <p set:html={inline(bioShort)} />
           <p class="more links">
@@ -105,17 +113,34 @@ const photo = about?.data.headshot ?? about?.data.photo;
 </Base>
 
 <style>
-  /* The featured book in a few lines, in the hero text's column: a
-     description, one blurb, a link. */
+  /* The featured book in a few lines: a description and a link under the
+     hero's text, one blurb under the cover and as wide as it (Collage.astro:
+     the cover is 29% wide and ends 15% from the right). They lie on a pale
+     band across the page, a step below everything in the hero. */
   .context {
-    max-width: 36%;
+    display: grid;
+    grid-template:
+      'blurb quote' auto
+      'more quote' 1fr / 36% 29%;
+    column-gap: 20%;
+    margin-top: var(--space-m);
+    padding-block: 80px;
+    /* The band: the section's background, drawn out past both sides of the window. */
+    border-image: linear-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  /* The band already parts these two. */
+  .context + .major {
+    margin-top: var(--space-l);
   }
   .blurb {
+    grid-area: blurb;
     font-size: 23px;
     line-height: 1.55;
   }
   .praise {
-    margin-top: var(--space-s);
+    grid-area: quote;
+    /* Its first line sits level with the description's larger one. */
+    margin-top: 0.2em;
     font-size: 19px;
     line-height: 1.6;
   }
@@ -123,6 +148,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
     margin-top: 10px;
   }
   .more-about {
+    grid-area: more;
     margin-top: var(--space-s);
     font-size: 17px;
   }
@@ -130,37 +156,68 @@ const photo = about?.data.headshot ?? about?.data.photo;
     margin-top: var(--space-m);
   }
   .all-books {
-    margin-top: var(--space-m);
+    position: relative;
+    margin-top: 24px;
     font-size: 19px;
+    text-align: right;
+  }
+  /* The hand-placed row leaves its lower right corner empty: the link sits
+     there, level with the foot of the lowest tile. */
+  @media (min-width: 901px) {
+    .all-books.beside {
+      margin-top: -28px;
+    }
   }
   @media (max-width: 760px) {
     .context {
-      max-width: none;
+      display: block;
+      padding-block: 48px;
     }
     .blurb {
       font-size: 20px;
     }
     .praise {
+      margin-top: var(--space-s);
       font-size: 17.5px;
     }
   }
-  /* The headshot in the margin beside the short bio, its top level with the text's. */
+  /* The headshot in the margin beside the short bio, level with its middle, on
+     a sheet of the About page's blue that shows above it and to its right. */
   .frame > :global(.row.about) {
-    align-items: start;
+    align-items: center;
+    margin-top: 220px;
   }
-  .frame :global(.headshot) {
-    display: block;
+  .portrait {
+    position: relative;
+    isolation: isolate;
     width: min(200px, 100%);
     margin-left: auto;
+  }
+  .portrait::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 47%;
+    top: -10%;
+    width: 88%;
+    height: 70%;
+    background: var(--sheet);
+  }
+  .portrait :global(.headshot) {
+    display: block;
+    width: 100%;
   }
   .more {
     margin-top: 8px;
     font-size: 16px;
   }
   @media (max-width: 760px) {
-    .frame :global(.headshot) {
+    .frame > :global(.row.about) {
+      margin-top: 140px;
+    }
+    .portrait {
       width: 140px;
-      margin: 0 0 8px;
+      margin: 0 0 16px;
     }
   }
 </style>
