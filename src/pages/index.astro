@@ -12,7 +12,14 @@ import { url } from '../lib/url';
 
 const featured = await getFeaturedBook();
 const books = await getBooks();
-const wall = books.filter((b) => isFullLength(b) && b.id !== featured.id);
+const others = books.filter((b) => isFullLength(b) && b.id !== featured.id);
+// "Also by Melissa" is these four books, each placed by hand (Wall.astro).
+// A newer book goes on the Books page and leaves this row as it is. If one of
+// the four is missing or featured, the row falls back to the usual wall.
+const ROW = ['doll-apollo', 'the-house-uptown', 'sunset-city', 'dear-weather-ghost'];
+const row = ROW.flatMap((id) => others.find((b) => b.id === id) ?? []);
+const placed = row.length === ROW.length;
+const wall = placed ? row : others;
 
 // Context for the featured book, between the hero and the wall.
 const { title, homeBlurb, homePraise, praise } = featured.data;
@@ -64,7 +71,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
             Also by Melissa
           </h2>
           <div class="wall-wrap">
-            <Wall books={wall} label="Also by Melissa" />
+            <Wall books={wall} label="Also by Melissa" placed={placed} />
           </div>
           <p class="all-books">
             <a href={url('/books')}>All books</a>
@@ -105,17 +112,26 @@ const photo = about?.data.headshot ?? about?.data.photo;
 </Base>
 
 <style>
-  /* The featured book in a few lines, in the hero text's column: a
-     description, one blurb, a link. */
+  /* The featured book in a few lines: a description and a link under the
+     hero's text, one blurb under the cover and as wide as it (Collage.astro:
+     the cover is 29% wide and ends 15% from the right). */
   .context {
-    max-width: 36%;
+    display: grid;
+    grid-template:
+      'blurb quote' auto
+      'more quote' 1fr / 36% 29%;
+    column-gap: 20%;
+    margin-top: 72px;
   }
   .blurb {
+    grid-area: blurb;
     font-size: 23px;
     line-height: 1.55;
   }
   .praise {
-    margin-top: var(--space-s);
+    grid-area: quote;
+    /* Its first line sits level with the description's larger one. */
+    margin-top: 0.2em;
     font-size: 19px;
     line-height: 1.6;
   }
@@ -123,6 +139,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
     margin-top: 10px;
   }
   .more-about {
+    grid-area: more;
     margin-top: var(--space-s);
     font-size: 17px;
   }
@@ -135,12 +152,14 @@ const photo = about?.data.headshot ?? about?.data.photo;
   }
   @media (max-width: 760px) {
     .context {
-      max-width: none;
+      display: block;
+      margin-top: var(--space-xl);
     }
     .blurb {
       font-size: 20px;
     }
     .praise {
+      margin-top: var(--space-s);
       font-size: 17.5px;
     }
   }

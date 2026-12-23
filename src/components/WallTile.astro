@@ -11,9 +11,11 @@ import { url } from '../lib/url';
 interface Props {
   book: Book;
   index: number;
+  /** Placed by hand by the wall, which also places its piece, in front. */
+  placed?: boolean;
 }
 
-const { book, index } = Astro.props;
+const { book, index, placed = false } = Astro.props;
 const { title, color, color2, color3, textOn, tile, shape, scrapPosition, scrapLayer, scrapColor } = book.data;
 const pieceColor = scrapColor === 'color3' ? (color3 ?? color2) : color2;
 const round = shape === 'circle';
@@ -55,7 +57,7 @@ const style = [
 ---
 
 <a
-  class:list={['tile', tile, `at-${position}`, layer, { round, raise }]}
+  class:list={['tile', tile, placed ? 'front' : [`at-${position}`, layer, { raise }], { round }]}
   href={url(`/books/${book.id}`)}
   style={style}
 >

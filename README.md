@@ -61,7 +61,13 @@ leave it out when the text already says the same thing. `links` (each a `label`
 and `url`) go under its text, one to a line; `endDate` makes the date a range.
 
 The home page shows the featured book with a pale sheet of its main colour behind
-the cover and two circles, in its main and third colours.
+the cover and two rectangles, in its second and third colours.
+
+"Also by Melissa" on the home page is always the same four books, placed by hand:
+the list is `ROW` in `src/pages/index.astro` and the positions are at the end of
+`src/components/Wall.astro`. A new book appears on the Books page without
+changing that row. If one of the four becomes the featured book, the row goes
+back to the automatic layout until it's placed again.
 
 To open the Poems &c. page with a few lines from a poem, add an `excerpt` to that
 poem in `poems.json` (line breaks as `\n`). The first poem with one is shown.
