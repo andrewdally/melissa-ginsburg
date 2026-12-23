@@ -39,7 +39,7 @@ export const HOME: Places = {
     'doll-apollo': {
       x: 0, y: 162, w: 352, h: 262, covered: 34,
       piece: { x: 190, y: 396, w: 140, h: 158 },
-      phone: { left: '46%', top: '-14px', width: '48%', height: '66px' },
+      phone: { left: '60%', top: '-14px', width: '66px', height: '66px' },
     },
     'the-house-uptown': {
       x: 318, y: 78, w: 286, h: 431, over: true,
@@ -71,7 +71,7 @@ export const BOOKS: Places = {
     'doll-apollo': {
       x: 398, y: 0, w: 330, h: 300, covered: 22,
       piece: { x: 612, y: 262, w: 104, h: 130 },
-      phone: { right: '-14px', top: '-12px', width: '40%', height: '58px' },
+      phone: { right: '-14px', top: '-12px', width: '74px', height: '74px' },
     },
     apollo: {
       x: 706, y: 96, w: 268, h: 232, covered: 24,
