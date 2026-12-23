@@ -65,8 +65,8 @@ export const BOOKS: Places = {
   books: {
     runoff: {
       x: 0, y: 40, w: 430, h: 380, covered: 32,
-      piece: { x: 366, y: 62, w: 54, h: 108 },
-      phone: { right: '-22px', top: '26px', width: '46px', height: '104px' },
+      piece: { x: 246, y: 62, w: 174, h: 108 },
+      phone: { right: '-22px', top: '26px', width: '42%', height: '80px' },
     },
     'doll-apollo': {
       x: 398, y: 0, w: 330, h: 300, covered: 22,

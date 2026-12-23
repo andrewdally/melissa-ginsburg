@@ -82,30 +82,32 @@ const photo = about?.data.headshot ?? about?.data.photo;
 
     {
       bioShort && (
-        <Row class="major about">
-          {photo && (
-            <Image
-              slot="note"
-              class="headshot"
-              src={photo}
-              alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
-              widths={[200, 400]}
-              sizes="(max-width: 760px) 140px, 200px"
-            />
-          )}
-          <p set:html={inline(bioShort)} />
-          <p class="more links">
-            <a href={url('/about')}>About</a>
-            {site.email && (
-              <>
-                <span class="sep" aria-hidden="true">
-                  &nbsp;·&nbsp;
-                </span>
-                <a href={`mailto:${site.email}`}>{site.email}</a>
-              </>
+        <div class="bio-band" style={`--band: ${tint(site.aboutColors.second, 0.3)}`}>
+          <Row class="about">
+            {photo && (
+              <Image
+                slot="note"
+                class="headshot"
+                src={photo}
+                alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
+                widths={[200, 400]}
+                sizes="(max-width: 760px) 140px, 200px"
+              />
             )}
-          </p>
+            <p set:html={inline(bioShort)} />
+            <p class="more links">
+              <a href={url('/about')}>About</a>
+              {site.email && (
+                <>
+                  <span class="sep" aria-hidden="true">
+                    &nbsp;·&nbsp;
+                  </span>
+                  <a href={`mailto:${site.email}`}>{site.email}</a>
+                </>
+              )}
+            </p>
         </Row>
+      </div>
       )
     }
   </div>
@@ -115,18 +117,24 @@ const photo = about?.data.headshot ?? about?.data.photo;
   /* The featured book in a few lines: a description and a link under the
      hero's text, one blurb under the cover and as wide as it (Collage.astro:
      the cover is 29% wide and ends 15% from the right). They lie on a pale
-     band across the page, which starts at the foot of the hero's sheet: the
-     hero's lower rectangle hangs 48 units over it. */
+     band across the page, a step below everything in the hero. */
   .context {
     display: grid;
     grid-template:
       'blurb quote' auto
       'more quote' 1fr / 36% 29%;
     column-gap: 20%;
-    margin-top: calc(-48 * var(--u));
-    padding-block: calc(48 * var(--u) + 72px) 96px;
-    /* The band: the section's background, drawn out past both sides of the window. */
+    margin-top: var(--space-m);
+  }
+  /* A band: the section's background, drawn out past both sides of the window. */
+  .context,
+  .bio-band {
+    padding-block: 80px;
     border-image: linear-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  /* The short bio's band is the About page's pale blue, not the book's colour. */
+  .bio-band {
+    margin-top: var(--space-l);
   }
   /* The band already parts these two. */
   .context + .major {
@@ -162,7 +170,9 @@ const photo = about?.data.headshot ?? about?.data.photo;
   @media (max-width: 760px) {
     .context {
       display: block;
-      margin-top: var(--space-m);
+    }
+    .context,
+    .bio-band {
       padding-block: 48px;
     }
     .blurb {
@@ -173,9 +183,9 @@ const photo = about?.data.headshot ?? about?.data.photo;
       font-size: 17.5px;
     }
   }
-  /* The headshot in the margin beside the short bio, its top level with the text's. */
-  .frame > :global(.row.about) {
-    align-items: start;
+  /* The headshot in the margin beside the short bio, level with its middle. */
+  .bio-band > :global(.row.about) {
+    align-items: center;
   }
   .frame :global(.headshot) {
     display: block;
