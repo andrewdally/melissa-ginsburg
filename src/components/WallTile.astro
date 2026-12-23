@@ -21,7 +21,8 @@ const { title, color, color2, color3, textOn, tile, shape, scrapColor } = book.d
 const pieceColor = scrapColor === 'color3' ? (color3 ?? color2) : color2;
 
 const placeStyle = (p: Place) => [
-  `--x: ${p.x}; --y: ${p.y}px; --tile-w: ${p.w}; --tile-h: ${p.h}px; --covered: ${p.covered ?? 0}`,
+  `--x: ${p.x}; --y: ${p.y}px; --tile-w: ${p.w}; --tile-h: ${p.h}px; --covered: ${p.covered ?? 0}; --covered-l: ${p.coveredLeft ?? 0}`,
+  p.over && '--over: 3',
   `--px: ${p.piece.x - p.x}; --py: ${p.piece.y - p.y}px; --pw: ${p.piece.w}; --ph: ${p.piece.h}`,
   p.phone.left && `--ml: ${p.phone.left}`,
   p.phone.right && `--mr: ${p.phone.right}`,
@@ -55,7 +56,8 @@ const style = [
   /*
    * Stacking. The tile itself doesn't stack (no z-index); its face and piece
    * take their places in the group's stacking (Wall.astro isolates it). Each
-   * face lies over the one before, and every piece lies over every face.
+   * face lies over the one before (a place marked `over` lies over the next as
+   * well), and every piece lies over every face.
    */
   .tile {
     position: relative;
@@ -67,16 +69,17 @@ const style = [
     padding: 0;
     text-decoration: none;
     color: var(--on);
+    --pad-l: 24px;
     --pad-r: 24px;
   }
   .face {
     position: relative;
-    z-index: calc(10 + var(--i));
+    z-index: calc(10 + var(--i) * 2 + var(--over, 0));
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     width: 100%;
-    padding: 22px var(--pad-r) 22px 24px;
+    padding: 22px var(--pad-r) 22px var(--pad-l);
     background: var(--c1);
   }
   .piece {
@@ -88,7 +91,7 @@ const style = [
     border-radius: 50%;
   }
   .t {
-    font-size: min(var(--t), calc((var(--w) - 24px - var(--pad-r)) / var(--word-em)));
+    font-size: min(var(--t), calc((var(--w) - var(--pad-l) - var(--pad-r)) / var(--word-em)));
     line-height: 0.95;
   }
   .tile:hover .t {
@@ -112,6 +115,7 @@ const style = [
     .by-hand {
       --w: calc(var(--tile-w) * var(--u));
       --h: var(--tile-h);
+      --pad-l: calc(24px + var(--covered-l) * var(--u));
       --pad-r: max(24px, calc(var(--covered) * var(--u) + 6px));
       position: absolute;
       left: calc(var(--x) * var(--u));

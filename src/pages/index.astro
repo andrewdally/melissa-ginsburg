@@ -8,6 +8,7 @@ import Row from '../components/Row.astro';
 import site from '../data/site.json';
 import { getBooks, getFeaturedBook, isFullLength } from '../lib/books';
 import { HOME } from '../lib/places';
+import { tint } from '../lib/color';
 import { inline } from '../lib/inline';
 import { url } from '../lib/url';
 
@@ -44,7 +45,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
 
     {
       (blurb || quote) && (
-        <section class="major context" aria-label={`About ${title}`}>
+        <section class="context" style={`--band: ${tint(featured.data.color, 0.14)}`} aria-label={`About ${title}`}>
           {blurb && <p class="blurb" set:html={inline(blurb)} />}
           {quote && (
             <figure class="praise">
@@ -113,14 +114,23 @@ const photo = about?.data.headshot ?? about?.data.photo;
 <style>
   /* The featured book in a few lines: a description and a link under the
      hero's text, one blurb under the cover and as wide as it (Collage.astro:
-     the cover is 29% wide and ends 15% from the right). */
+     the cover is 29% wide and ends 15% from the right). They lie on a pale
+     band across the page, which starts at the foot of the hero's sheet: the
+     hero's lower rectangle hangs 48 units over it. */
   .context {
     display: grid;
     grid-template:
       'blurb quote' auto
       'more quote' 1fr / 36% 29%;
     column-gap: 20%;
-    margin-top: 72px;
+    margin-top: calc(-48 * var(--u));
+    padding-block: calc(48 * var(--u) + 72px) 96px;
+    /* The band: the section's background, drawn out past both sides of the window. */
+    border-image: linear-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  /* The band already parts these two. */
+  .context + .major {
+    margin-top: var(--space-l);
   }
   .blurb {
     grid-area: blurb;
@@ -152,7 +162,8 @@ const photo = about?.data.headshot ?? about?.data.photo;
   @media (max-width: 760px) {
     .context {
       display: block;
-      margin-top: var(--space-xl);
+      margin-top: var(--space-m);
+      padding-block: 48px;
     }
     .blurb {
       font-size: 20px;

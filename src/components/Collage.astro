@@ -115,14 +115,18 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
         </>
       ) : (
         <>
-          <div class="foot">
+          <div class="head">
             <p class="label">{heroLabel(book)}</p>
             <h2 class="display title" style={fitStyle(title)}>
               <a href={href}>{title}</a>
             </h2>
-            {lead && <Excerpt text={lead} stagger={excerptStagger} variant="hero" />}
             <OrderLinks book={book} max={1} class="hero-order" />
           </div>
+          {lead && (
+            <div class="lead">
+              <Excerpt text={lead} stagger={excerptStagger} variant="hero" />
+            </div>
+          )}
         </>
       )
     }
@@ -665,7 +669,7 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
   }
 
   /* ---------- home: the featured book. The block runs down to the last line
-     of the words; a rectangle lies over its lower left corner and hangs
+     of the poem; a rectangle lies over its lower left corner and hangs
      below it, a taller one crosses its top. The collage's box takes in the
      lower one, so the gap below is measured from its edge. ---------- */
   .collage--home {
@@ -709,10 +713,13 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     display: flex;
     flex-direction: column;
     width: 36%;
+    padding-top: var(--cover-top);
   }
-  /* Label, title, lines and link in one group, on the block's bottom edge. */
-  .foot {
+  /* Label, title and order links level with the top of the cover, so the links
+     show without scrolling; the poem's lines at the foot, by the cover's end. */
+  .lead {
     margin-top: auto;
+    padding: var(--space-m) 0 calc(40 * var(--u));
   }
   .collage--home .label {
     margin-bottom: 20px;
@@ -723,8 +730,6 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
   }
   .collage--home :global(.hero-order) {
     margin-top: calc(var(--space-s) - 10px);
-    /* The last line sits on the block's bottom edge. */
-    margin-bottom: -0.3em;
   }
 
   /*
@@ -803,8 +808,8 @@ const stackEm = stacked ? Math.max(textEm(firstLine), textEm(lastWord)) : textEm
     .collage--home .label {
       margin-top: var(--space-s);
     }
-    .collage--home :global(.hero-order) {
-      margin-bottom: 0;
+    .lead {
+      padding: var(--space-s) 0 0;
     }
     .collage--home {
       padding-bottom: 0;
