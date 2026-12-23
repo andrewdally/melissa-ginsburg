@@ -73,7 +73,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
           <div class="wall-wrap">
             <Wall books={wall} label="Also by Melissa" places={HOME} />
           </div>
-          <p class="all-books">
+          <p class:list={['all-books', wall === row && 'beside']}>
             <a href={url('/books')}>All books</a>
           </p>
         </section>
@@ -156,9 +156,17 @@ const photo = about?.data.headshot ?? about?.data.photo;
     margin-top: var(--space-m);
   }
   .all-books {
-    margin-top: var(--space-m);
+    position: relative;
+    margin-top: 24px;
     font-size: 19px;
     text-align: right;
+  }
+  /* The hand-placed row leaves its lower right corner empty: the link sits
+     there, level with the foot of the lowest tile. */
+  @media (min-width: 901px) {
+    .all-books.beside {
+      margin-top: -28px;
+    }
   }
   @media (max-width: 760px) {
     .context {
@@ -177,6 +185,7 @@ const photo = about?.data.headshot ?? about?.data.photo;
      a sheet of the About page's blue that shows above it and to its right. */
   .frame > :global(.row.about) {
     align-items: center;
+    margin-top: 220px;
   }
   .portrait {
     position: relative;
@@ -203,6 +212,9 @@ const photo = about?.data.headshot ?? about?.data.photo;
     font-size: 16px;
   }
   @media (max-width: 760px) {
+    .frame > :global(.row.about) {
+      margin-top: 140px;
+    }
     .portrait {
       width: 140px;
       margin: 0 0 16px;
