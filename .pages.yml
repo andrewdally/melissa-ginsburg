@@ -22,7 +22,7 @@ content:
   # ── News & events ─────────────────────────────────────────────────────────
   - name: news
     label: News & events
-    description: Readings, events and news, newest first on the News page. A book's page links here when an item names it.
+    description: Readings, events and news. The News page lists what is coming, soonest first, then what is past. A book's page links here when an item names it.
     type: collection
     path: src/content/news
     filename: "{fields.date}-{hour}{minute}{second}.md"

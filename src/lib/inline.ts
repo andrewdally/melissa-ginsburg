@@ -9,7 +9,9 @@ export function inline(text: string) {
   return escape(text)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/(^|[^\w])_(.+?)_(?=[^\w]|$)/g, '$1<em>$2</em>');
+    .replace(/(^|[^\w])_(.+?)_(?=[^\w]|$)/g, '$1<em>$2</em>')
+    // An italic f runs into the space after it; see .f-end in global.css.
+    .replace(/<em>([^<]*f)<\/em>(?=\s)/g, '<em class="f-end">$1</em>');
 }
 
 /** The same text with the Markdown marks removed, for meta tags and alt text. */

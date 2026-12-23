@@ -111,7 +111,7 @@ const others = (await getBooks()).filter((b) => b.id !== book.id);
       hasNews && (
         <p class="section events">
           <a href={url('/news')}>
-            <i>{title}</i> readings and events
+            <i class:list={{ 'f-end': title.endsWith('f') }}>{title}</i> readings and events
           </a>
         </p>
       )

@@ -4,10 +4,19 @@ import Base from '../layouts/Base.astro';
 import NewsRow from '../components/NewsRow.astro';
 import Row from '../components/Row.astro';
 import Edge from '../components/Edge.astro';
+import { isoDate } from '../lib/books';
 
-const news = (await getCollection('news')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+// What's coming, soonest first; then what's past, newest first. An event counts
+// as coming through its last day, by the calendar in Mississippi. The site
+// rebuilds every morning (publish workflow), so the order keeps itself up.
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+const all = await getCollection('news');
+const lastDay = (item: (typeof all)[number]) => isoDate(item.data.endDate ?? item.data.date);
+const byDate = (a: (typeof all)[number], b: (typeof all)[number]) => a.data.date.valueOf() - b.data.date.valueOf();
+const news = [
+  ...all.filter((item) => lastDay(item) >= today).sort(byDate),
+  ...all.filter((item) => lastDay(item) < today).sort((a, b) => byDate(b, a)),
+];
 ---
 
 <Base title="News" description="Readings, events, and news from Melissa Ginsburg.">

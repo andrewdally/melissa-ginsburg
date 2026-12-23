@@ -124,6 +124,12 @@ em,
 i {
   font-style: italic;
 }
+/* An italic f leans into the space after it ("Runoff treads"); the class is
+   set where a title ending in f is followed by a space (lib/inline.ts, and
+   astro.config.mjs for Markdown). */
+.f-end {
+  margin-right: 0.08em;
+}
 /* A title inside italic text (a credit, a note) is set upright. */
 :is(em, i) :is(em, i),
 .note :is(em, i),
