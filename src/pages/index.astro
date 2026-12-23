@@ -82,32 +82,31 @@ const photo = about?.data.headshot ?? about?.data.photo;
 
     {
       bioShort && (
-        <div class="bio-band" style={`--band: ${tint(site.aboutColors.second, 0.3)}`}>
-          <Row class="about">
-            {photo && (
+        <Row class="major about">
+          {photo && (
+            <div slot="note" class="portrait" style={`--sheet: ${site.aboutColors.second}`}>
               <Image
-                slot="note"
                 class="headshot"
                 src={photo}
                 alt={(about?.data.headshot ? about.data.headshotAlt : about?.data.photoAlt) ?? 'Melissa Ginsburg'}
                 widths={[200, 400]}
                 sizes="(max-width: 760px) 140px, 200px"
               />
+            </div>
+          )}
+          <p set:html={inline(bioShort)} />
+          <p class="more links">
+            <a href={url('/about')}>About</a>
+            {site.email && (
+              <>
+                <span class="sep" aria-hidden="true">
+                  &nbsp;·&nbsp;
+                </span>
+                <a href={`mailto:${site.email}`}>{site.email}</a>
+              </>
             )}
-            <p set:html={inline(bioShort)} />
-            <p class="more links">
-              <a href={url('/about')}>About</a>
-              {site.email && (
-                <>
-                  <span class="sep" aria-hidden="true">
-                    &nbsp;·&nbsp;
-                  </span>
-                  <a href={`mailto:${site.email}`}>{site.email}</a>
-                </>
-              )}
-            </p>
+          </p>
         </Row>
-      </div>
       )
     }
   </div>
@@ -125,16 +124,9 @@ const photo = about?.data.headshot ?? about?.data.photo;
       'more quote' 1fr / 36% 29%;
     column-gap: 20%;
     margin-top: var(--space-m);
-  }
-  /* A band: the section's background, drawn out past both sides of the window. */
-  .context,
-  .bio-band {
     padding-block: 80px;
+    /* The band: the section's background, drawn out past both sides of the window. */
     border-image: linear-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
-  }
-  /* The short bio's band is the About page's pale blue, not the book's colour. */
-  .bio-band {
-    margin-top: var(--space-l);
   }
   /* The band already parts these two. */
   .context + .major {
@@ -170,9 +162,6 @@ const photo = about?.data.headshot ?? about?.data.photo;
   @media (max-width: 760px) {
     .context {
       display: block;
-    }
-    .context,
-    .bio-band {
       padding-block: 48px;
     }
     .blurb {
@@ -183,23 +172,39 @@ const photo = about?.data.headshot ?? about?.data.photo;
       font-size: 17.5px;
     }
   }
-  /* The headshot in the margin beside the short bio, level with its middle. */
-  .bio-band > :global(.row.about) {
+  /* The headshot in the margin beside the short bio, level with its middle, on
+     a sheet of the About page's blue that shows above it and to its right. */
+  .frame > :global(.row.about) {
     align-items: center;
   }
-  .frame :global(.headshot) {
-    display: block;
+  .portrait {
+    position: relative;
+    isolation: isolate;
     width: min(200px, 100%);
     margin-left: auto;
+  }
+  .portrait::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 47%;
+    top: -10%;
+    width: 88%;
+    height: 70%;
+    background: var(--sheet);
+  }
+  .portrait :global(.headshot) {
+    display: block;
+    width: 100%;
   }
   .more {
     margin-top: 8px;
     font-size: 16px;
   }
   @media (max-width: 760px) {
-    .frame :global(.headshot) {
+    .portrait {
       width: 140px;
-      margin: 0 0 8px;
+      margin: 0 0 16px;
     }
   }
 </style>

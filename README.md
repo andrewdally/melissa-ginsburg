@@ -63,8 +63,8 @@ and `url`) go under its text, one to a line; `endDate` makes the date a range.
 The home page shows the featured book with a pale sheet of its main colour behind
 the cover and two rectangles, in its second and third colours.
 The description and quote below it lie on a paler band of the same main colour.
-The short bio lies on a pale band of the About page's second colour (`aboutColors`
-in `site.json`).
+The headshot by the short bio lies on a sheet of the About page's second colour
+(`aboutColors` in `site.json`).
 
 The walls of books (the Books page, and "Also by Melissa" on the home page) are
 placed by hand in `src/lib/places.ts`: where each tile and its accent sits, on a
