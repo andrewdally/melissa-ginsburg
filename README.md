@@ -46,7 +46,7 @@ Everything on the site comes from plain text files; no code changes are needed t
 | News and readings (one file each) | `src/content/news/*.md` |
 | Poems &c. list | `src/data/poems.json` |
 | Bio, photo and its credit, and the short bio and photo for the home page (`short`, blank uses the bio's first and last sentences; `headshot`, blank uses the About photo) | `src/content/pages/about.md` |
-| Tagline, footer line, agent, email, social links, the About page's colours | `src/data/site.json` |
+| Tagline, agent, email, social links, the About page's colours | `src/data/site.json` |
 
 The book marked `featured: true` leads the home page, and three pieces in its
 colours sit at one edge of the News and Poems &c. pages. Text may cross the main

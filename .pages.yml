@@ -475,10 +475,6 @@ content:
         label: Site description
         type: text
         description: Used in search results and link previews.
-      - name: footerNote
-        label: Footer line
-        type: string
-        description: Optional. A line in italic at the foot of every page.
       - name: email
         label: Email
         type: string

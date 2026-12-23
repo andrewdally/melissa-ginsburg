@@ -35,9 +35,6 @@ const nav = [
 ];
 const path = pagePath.replace(/\/$/, '');
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-// One footer everywhere. "Contact" is the About page's contact section; social
-// links are only on the About page.
-const footerLinks = [{ label: 'Contact', url: url('/about#contact') }];
 // The header name's width at 1em, so a collage that runs up behind the header
 // can keep clear of it.
 const nameEm = textEm(site.name).toFixed(3);
@@ -119,27 +116,6 @@ const nameEm = textEm(site.name).toFixed(3);
       <slot />
     </main>
 
-    <footer class="frame site-footer">
-      <div class="footer-rule">
-        {site.footerNote && <p class="footer-line">{site.footerNote}</p>}
-        <p class="footer-links links">
-          {
-            footerLinks.map((link, i) => (
-              <>
-                {i > 0 && (
-                  <span class="sep" aria-hidden="true">
-                    &nbsp;·&nbsp;
-                  </span>
-                )}
-                <a href={link.url}>{link.label}</a>
-              </>
-            ))
-          }
-        </p>
-      </div>
-      <slot name="footer" />
-    </footer>
-
     {
       import.meta.env.DEV && (
         <div class="frame grid grid-overlay" aria-hidden="true">
@@ -211,18 +187,9 @@ const nameEm = textEm(site.name).toFixed(3);
     font-style: italic;
     line-height: 1.3;
   }
-  .site-footer {
-    margin-top: var(--space-l);
-    padding-bottom: var(--space-m);
-  }
-  .footer-rule {
-    padding-top: var(--space-s);
-    border-top: 1px solid var(--rule);
-    font-size: 15px;
-    line-height: 1.75;
-  }
-  .footer-line {
-    font-style: italic;
+  /* No footer: every page ends in open paper. */
+  main {
+    padding-bottom: var(--space-l);
   }
 
   @media (max-width: 760px) {
@@ -253,9 +220,6 @@ const nameEm = textEm(site.name).toFixed(3);
     .site-tagline {
       margin-top: 16px;
       font-size: 19px;
-    }
-    .footer-rule {
-      font-size: 14px;
     }
   }
 </style>
